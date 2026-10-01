@@ -23,14 +23,18 @@ const LOCAL_ORIGINS: string[] = [
 ];
 
 describe("Firebase Hosting origin CORS", () => {
-  it.each(HOSTING_ORIGINS)("allows simple GET from hosting origin %s", async (origin) => {
-    const app = createApp();
-    const res = await request(app)
-      .get("/api/health")
-      .set("Origin", origin)
-      .expect(200);
-    expect(res.headers["access-control-allow-origin"]).toBe(origin);
-  });
+  it.each(HOSTING_ORIGINS)(
+    "CORS-permits hosted origin %s but rejects an unsigned request (401)",
+    async (origin) => {
+      const app = createApp();
+      const res = await request(app)
+        .get("/api/health")
+        .set("Origin", origin)
+        .expect(401);
+      // The CORS permission is granted; the auth middleware is what rejects.
+      expect(res.headers["access-control-allow-origin"]).toBe(origin);
+    },
+  );
 
   it.each(HOSTING_ORIGINS)(
     "answers Private Network Access preflight from %s",

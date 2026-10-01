@@ -16,7 +16,7 @@ import type {
   UsageStats,
 } from "@ntk/shared";
 
-import { resolveApiBase } from "./runtime";
+import { getApiToken, resolveApiBase } from "./runtime";
 
 /** Base URL for every API request — see resolveApiBase() for the rules. */
 const API_BASE = resolveApiBase();
@@ -74,9 +74,14 @@ export interface UsageChartPoint {
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const token = await getApiToken();
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: { "Content-Type": "application/json", ...options?.headers },
     ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options?.headers,
+    },
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: res.statusText }));

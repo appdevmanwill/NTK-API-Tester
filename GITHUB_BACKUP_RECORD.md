@@ -8,9 +8,9 @@
 | Repository name | NTK-API-Tester |
 | Repository URL | https://github.com/appdevmanwill/NTK-API-Tester |
 | Visibility | PRIVATE (verified via `gh repo view`) |
-| Branch | main |
+| Branch | main (rollback line) · `firebase-spark-access-control` (deployed line) |
 | Initial commit | NTK API Tester v1.0 working source backup |
-| Backup date | 2026-10-01 |
+| Backup date | 2026-10-01 (updated same day: access control + roles pass) |
 
 ## Scope
 

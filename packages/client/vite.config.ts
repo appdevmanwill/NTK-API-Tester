@@ -4,6 +4,11 @@ import path from "path";
 
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
+  define: {
+    // Version awareness: stamp each build so stale-bundle issues are visible
+    // in the UI (My Profile footer) and acceptance can verify freshness.
+    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

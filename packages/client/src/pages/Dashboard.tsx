@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import StatusBadge from "@/components/StatusBadge";
 import QuotaBar from "@/components/QuotaBar";
 import ProviderIcon from "@/components/ProviderIcon";
+import AccessSummary from "@/components/AccessSummary";
 import { Play, Box, MoreHorizontal, TrendingUp, Zap, AlertTriangle, CheckCircle2, XCircle, Clock, Loader2, RefreshCw } from "lucide-react";
 
 interface TestAllResult {
@@ -142,10 +143,9 @@ export default function Dashboard() {
             Test your API keys, explore available models, and keep track of your usage - all in one place.
           </p>
         </div>
-        <div className="absolute right-6 top-6 hidden text-primary-200 opacity-50 xl:block">
-          <span className="text-4xl italic">AI made simple</span>
-        </div>
       </div>
+
+      <AccessSummary />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
         <MetricCard icon={<KeyIcon className="h-5 w-5 text-primary-600" />} label="Total API Keys" value={totalKeys} subtitle={`${totalKeys} total`} />

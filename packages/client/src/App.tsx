@@ -13,8 +13,10 @@ import Settings from "./pages/Settings";
 import { isHostedDeployment } from "./lib/runtime";
 
 // The sign-in gate is only used on the Firebase Hosting deployment; lazy-load
-// it (and the Firebase SDK) so local builds carry none of that code.
+// it (and the Firebase SDK) so local builds carry none of that code. The
+// Admin Access page pulls in the same SDK and is lazy for the same reason.
 const HostedAuthGate = lazy(() => import("./auth/AuthGate"));
+const AdminAccess = lazy(() => import("./pages/AdminAccess"));
 
 function AppRoutes() {
   return (
@@ -29,6 +31,22 @@ function AppRoutes() {
         <Route path="/history" element={<History />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/settings" element={<Settings />} />
+        {isHostedDeployment() && (
+          <Route
+            path="/admin-access"
+            element={
+              <Suspense
+                fallback={
+                  <div className="grid min-h-[50vh] place-items-center">
+                    <p className="text-sm text-slate-500">Loading…</p>
+                  </div>
+                }
+              >
+                <AdminAccess />
+              </Suspense>
+            }
+          />
+        )}
       </Route>
     </Routes>
   );

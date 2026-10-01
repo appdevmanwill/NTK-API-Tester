@@ -1,11 +1,10 @@
 /**
- * Firebase Web SDK bootstrap for the HOSTED deployment only.
+ * Firebase Authentication bootstrap for the HOSTED deployment only.
  *
  * The configuration values below are Firebase's public web-app identifiers:
  * they route sign-in to the correct Firebase project but grant no privileged
- * access on their own (the Identity Platform config is server-controlled).
- * Provider API keys never pass through Firebase — they stay in the local
- * encrypted SQLite vault on the owner's machine.
+ * access on their own. Provider API keys never pass through Firebase — they
+ * stay in the local encrypted SQLite vault on the owner's machine.
  */
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
@@ -19,12 +18,11 @@ export const FIREBASE_CONFIG = {
   messagingSenderId: "586385941813",
 } as const;
 
-/** The only email address allowed to open this private deployment. */
-export const OWNER_EMAIL = "trotipac@gmail.com";
-
 function getFirebaseApp(): FirebaseApp {
   return getApps().length > 0 ? getApp() : initializeApp(FIREBASE_CONFIG);
 }
+
+export { getFirebaseApp };
 
 /** Lazily create/reuse the single Firebase Auth instance for hosted mode. */
 export function getFirebaseAuth(): Auth {

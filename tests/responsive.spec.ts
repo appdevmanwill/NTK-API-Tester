@@ -340,17 +340,19 @@ test.describe("Layout header buttons", () => {
     await assertPageIdentity(page, "/api-keys");
   });
 
-  test("Test All button shows toast feedback", async ({ page }) => {
+  test("Test All button runs the real lightweight action and reports a toast", async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 768 });
     await page.goto("/", { waitUntil: "networkidle" });
 
-    const testAllBtn = page.locator("button[aria-label='Test All']");
+    const testAllBtn = page.locator("button[aria-label='Test all API keys (lightweight)']");
     await expect(testAllBtn).toBeVisible();
     await testAllBtn.click();
 
+    // The button now runs the same lightweight test-all the Dashboard uses
+    // and reports the outcome in a status toast (started/finished/failed).
     const toast = page.locator("[role='status']");
     await expect(toast).toBeVisible();
-    await expect(toast).toContainText("Test All initiated");
+    await expect(toast).toContainText("Test All");
   });
 });
 
@@ -704,4 +706,90 @@ test.describe("Screenshot gallery", () => {
       });
     }
   }
+});
+
+// ─── SIDEBAR CLEANUP (promo block removal + full menu fit) ────────────────────
+
+/** The 9 always-available destinations (Admin Access exists only when hosted). */
+const ALL_NAV_LABELS = [
+  "Dashboard", "API Keys", "Providers", "Models", "Compare",
+  "Usage", "History", "Projects", "Settings",
+];
+
+test.describe("Sidebar: promo block removed and full menu reachable", () => {
+  test("Promotional block is gone from the sidebar and page", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle", timeout: 15000 });
+    const aside = page.locator("aside");
+    await expect(aside).toBeVisible();
+    await expect(aside).not.toContainText("AI made simple");
+    await expect(aside).not.toContainText("All your providers in one place");
+    // The reclaimed block must not leave a stranded decorative container.
+    await expect(page.locator("body")).not.toContainText("All your providers in one place");
+    await expect(page.locator("body")).not.toContainText("AI made simple");
+  });
+
+  for (const vp of [
+    { width: 1440, height: 900, name: "1440x900" },
+    { width: 1280, height: 720, name: "1280x720" },
+  ]) {
+    test(`Full menu visible top-to-bottom without scrolling at ${vp.name} (xl sidebar)`, async ({ page }) => {
+      // The desktop sidebar exists from the xl breakpoint (1280px) up; at
+      // narrower widths the app uses the bottom nav + More drawer, covered
+      // by the mobile drawer test below.
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto("/", { waitUntil: "networkidle", timeout: 15000 });
+
+      // Branding header stays pinned at the top of the sidebar.
+      const headerBox = await page.locator("aside > div:first-child").boundingBox();
+      expect(headerBox).not.toBeNull();
+      expect(headerBox!.y).toBeGreaterThanOrEqual(0);
+
+      for (const label of ALL_NAV_LABELS) {
+        const link = page.locator(`aside nav a:has-text("${label}")`).first();
+        await expect(link).toHaveCount(1);
+        const box = await link.boundingBox();
+        expect(box, `${label} must have a bounding box`).not.toBeNull();
+        // Fully inside the viewport — no item clipped below the fold.
+        expect(box!.y + box!.height, `${label} must fit vertically`).toBeLessThanOrEqual(vp.height);
+      }
+    });
+  }
+
+  test("Unusually short viewport: nav scrolls internally, menu stays reachable", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 560 });
+    await page.goto("/", { waitUntil: "networkidle", timeout: 15000 });
+
+    const nav = page.locator("aside nav");
+    await expect(nav).toBeVisible();
+    // The nav area is the scroll container (not the whole page scrolling).
+    const overflow = await nav.evaluate((el) => getComputedStyle(el).overflowY);
+    expect(["auto", "scroll", "overlay"]).toContain(overflow);
+
+    // Every item can be scrolled into view — nothing permanently hidden.
+    for (const label of ALL_NAV_LABELS) {
+      const link = page.locator(`aside nav a:has-text("${label}")`).first();
+      await link.scrollIntoViewIfNeeded();
+      await expect(link).toBeVisible();
+    }
+  });
+
+  test("Mobile drawer still exposes every destination", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/", { waitUntil: "networkidle", timeout: 15000 });
+
+    // Bottom nav carries the first four…
+    const bottomNav = page.locator("nav[aria-label='Mobile navigation']");
+    for (const label of ["Dashboard", "API Keys", "Providers", "Models"]) {
+      await expect(bottomNav.locator(`a:has-text("${label}")`)).toBeVisible();
+    }
+
+    // …and the More drawer carries the rest.
+    await page.locator("button[aria-controls='more-drawer']").click();
+    const drawer = page.locator("#more-drawer");
+    await expect(drawer).toBeVisible();
+    for (const label of ["Compare", "Usage", "History", "Projects", "Settings"]) {
+      await expect(drawer.locator(`a:has-text("${label}")`)).toBeVisible();
+    }
+  });
 });
