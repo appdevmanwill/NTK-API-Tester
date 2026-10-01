@@ -76,3 +76,10 @@ $RECYCLE.BIN/
 .zcode/
 .claude/
 .ntk-browser/
+
+# --- Firebase local state ---
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+*.tsbuildinfo

@@ -16,7 +16,10 @@ import type {
   UsageStats,
 } from "@ntk/shared";
 
-const API_BASE = "/api";
+import { resolveApiBase } from "./runtime";
+
+/** Base URL for every API request — see resolveApiBase() for the rules. */
+const API_BASE = resolveApiBase();
 
 /** Provider row as served by GET /api/providers (registry + saved key count). */
 export type ProviderListItem = ProviderMetadata & { savedKeys: number };

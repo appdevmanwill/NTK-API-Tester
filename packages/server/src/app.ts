@@ -13,16 +13,20 @@ import { historyRouter } from "./routes/history.js";
 /**
  * Browser origins the API answers with CORS permission.
  *
- * The Vite dev server (5173) and `vite preview` (4173) are the supported UI
- * hosts for this personal local application. Extend via NTK_ALLOWED_ORIGINS
- * (comma-separated); there is no wildcard — an unapproved browser origin
- * receives no CORS permission (403).
+ * The Vite dev server (5173), `vite preview` (4173), and the owner's private
+ * Firebase Hosting deployment are the supported UI hosts for this personal
+ * local application. Extend via NTK_ALLOWED_ORIGINS (comma-separated); there
+ * is no wildcard — an unapproved browser origin receives no CORS permission
+ * (403).
  */
 export const DEFAULT_ALLOWED_ORIGINS: readonly string[] = [
   "http://localhost:5173",
   "http://127.0.0.1:5173",
   "http://localhost:4173",
   "http://127.0.0.1:4173",
+  // Private Firebase Hosting deployment (hosted UI -> local backend bridge).
+  "https://ntk-api-tester.web.app",
+  "https://ntk-api-tester.firebaseapp.com",
 ];
 
 /** Error used to fail CORS middleware for origins outside the allowlist. */
@@ -49,6 +53,22 @@ export function resolveAllowedOrigins(env: NodeJS.ProcessEnv = process.env): str
 export function createApp(env: NodeJS.ProcessEnv = process.env): express.Express {
   const app = express();
   const allowedOrigins = resolveAllowedOrigins(env);
+
+  // Private Network Access (Chrome): a public HTTPS origin (the Firebase
+  // Hosting UI) may only reach this loopback server if the server explicitly
+  // opts in on the preflight. Opt in ONLY for origins already on the strict
+  // allowlist — the header is never sent to unapproved origins.
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (
+      origin &&
+      allowedOrigins.includes(origin) &&
+      req.headers["access-control-request-private-network"] === "true"
+    ) {
+      res.setHeader("Access-Control-Allow-Private-Network", "true");
+    }
+    next();
+  });
 
   app.use(
     cors({
