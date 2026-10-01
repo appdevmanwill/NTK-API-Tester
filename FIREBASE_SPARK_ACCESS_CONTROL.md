@@ -1,10 +1,10 @@
 # FIREBASE SPARK ACCESS CONTROL — NTK API Tester
 
-Implementation of Google-only authentication with first-user bootstrap admin
-and admin approval, entirely on Firebase Spark. Branch
-`firebase-spark-access-control`. **Deployed to Firebase Hosting +
-firestore.rules on 2026-10-01 and acceptance-tested online** (see the
-"Online acceptance" section).
+Implementation of Google-only authentication with first-user bootstrap
+**Super Admin**, admin approval, and Super Admin role management — entirely on
+Firebase Spark. Branch `firebase-spark-access-control`. **Deployed to Firebase
+Hosting + firestore.rules on 2026-10-01 and acceptance-tested online** (see the
+"Online acceptance" sections).
 
 ## Firebase project
 
@@ -58,28 +58,64 @@ Every subsequent Google user gets a `pendingAccess/{uid}` request and sees:
 
 Rejected users see a locked screen and are never auto re-pended.
 
-### Admins
+### Roles (SUPER ADMIN / ADMIN)
 
-All approved admins are equivalent (no Super Admin). Any admin can approve or
-reject pending requests and can approve future admins (chained approvals are
-covered by tests). Approval = transaction creating `admins/{uid}` (signed
-`approvedBy: <admin uid>`) + deleting the pending request.
+Two admin roles exist on top of the pending/rejected states:
+
+- **Initial Super Admin** — the uid stored in
+  `system/accessBootstrap.initialAdminUid`. Never hard-coded to an email; the
+  bootstrap uid is authoritative. Permanently protected: no demote control in
+  the UI, and the rules reject any role write targeting that uid (the
+  bootstrap admin record itself is create-immutable).
+- **Super Admin** — may approve/reject pending requests, promote Admin →
+  Super Admin, and demote eligible Super Admins (never themselves, never the
+  initial Super Admin).
+- **Admin** — full NTK API Tester access, sees Admin Access, approves/rejects
+  pending requests. Cannot promote, demote, or change role fields.
+
+New approvals are always pinned to plain **admin** — the rules force
+`role: 'admin'` on the approval path, so an approver can never attach a
+privileged role. The first-user bootstrap transaction writes
+`role: 'super_admin'`. Approval = transaction creating `admins/{uid}` (signed
+`approvedBy: <admin uid>`) + deleting the pending request; chained approvals
+remain covered by tests.
+
+### Legacy production migration (backward compatible)
+
+The production deployment predates the `role` field, so roles are **derived
+first, materialized second**:
+
+- Read path (`resolveAdminRole`): an explicit valid `role` field wins; a
+  legacy record resolves to `super_admin` iff its uid equals
+  `initialAdminUid`, otherwise plain `admin`. The same inference lives in the
+  security rules (`isSuperAdmin()`), so there is **no lockout window** — the
+  system behaves correctly before any record is touched.
+- `materializeAdminRoles()` (run automatically when a Super Admin opens
+  Admin Access) persists the derived roles as explicit `role` fields. It is
+  idempotent, safe to re-run, non-destructive (rules permit only the
+  role-management fields), skips the immutable bootstrap record, and rejects
+  plain-admin callers. The rules also accept the role-less create shape on
+  the approval path, so an older cached client approving during rollout
+  keeps working.
 
 ## Firestore model
 
 | Path | Written by | Content |
 |---|---|---|
 | `system/accessBootstrap` | bootstrap transaction (once) | `initialized`, `initialAdminUid`, `createdAt` |
-| `admins/{uid}` | bootstrap or admin approval | safe identity + `status: approved`, `approvedAt`, `approvedBy` |
+| `admins/{uid}` | bootstrap / approval / Super Admin role change | safe identity + `status: approved`, `role`, `approvedAt`, `approvedBy`, (`promotedAt`, `promotedBy`, `updatedAt`) |
 | `pendingAccess/{uid}` | the requesting user | safe identity + `status: pending`, `createdAt` |
 | `rejectedAccess/{uid}` | admin rejection | safe identity + `status: rejected`, `rejectedBy`, `createdAt` |
+| `profiles/{uid}` | the owner (approved admin) | `displayNameOverride` (≤60 chars or null), `avatarDataUrl` (data-URL ≤140k chars or null), `updatedAt` |
 
 Never stored: Google/Firebase tokens, provider API keys, encryption keys,
-passwords. **Quota discipline:** on-demand `getDoc`/`getDocs` only — no
-persistent listeners; writes only on sign-in/approval events. A rejected user
-re-submitting a request via a hand-crafted client would merely re-appear in
-the admin's pending queue (rules allow self-create of own pending record);
-they gain nothing until an admin approves.
+passwords. **Quota discipline:** three carefully scoped listeners while an
+admin is signed in (pendingAccess list → notification badge, admins list →
+dashboard counts, own profile doc → live avatar); everything else is on-demand
+`getDoc`/`getDocs`; writes only on sign-in/approval/role/profile events. A
+rejected user re-submitting a request via a hand-crafted client would merely
+re-appear in the admin's pending queue (rules allow self-create of own
+pending record); they gain nothing until an admin approves.
 
 ## Security rules (`firestore.rules`)
 
@@ -90,26 +126,129 @@ read-scoped:
 - UNAUTHENTICATED: denied everywhere (emulator-verified).
 - Authenticated unapproved: may create/read ONLY their own pending record
   (field-whitelisted via `hasOnly`, `status` and `createdAt == request.time`
-  enforced); cannot read others' requests, admin records, or lists.
-- Admins (`exists(admins/{auth.uid})`): may list/read pending + admins, and
-  are the only writers of `admins/*` (approval path requires the target to
-  have a pending request and signs `approvedBy` with the approver's uid),
-  `rejectedAccess/*`, and pending deletions.
+  enforced); cannot read others' requests, admin records, or lists; cannot
+  write any profile (even their own — profiles require approved admin).
+- Admins (`exists(admins/{auth.uid})`, any role): may list/read pending +
+  admins + profiles, and are the only writers of `admins/*` (approval path
+  requires the target to have a pending request, signs `approvedBy` with the
+  approver's uid, and pins `role` to `'admin'`), `rejectedAccess/*`, and
+  pending deletions.
+- Super Admins (explicit `role == 'super_admin'`, or the legacy bootstrap
+  uid whose record has no explicit role yet) are the ONLY writers allowed to
+  change roles, and only under all of these constraints (each emulator
+  tested): never themselves; never the initial bootstrap uid; only the
+  `role`/`promotedAt`/`promotedBy`/`updatedAt` fields; only a genuine
+  promote (admin/legacy → super_admin), demote (super_admin → admin), or
+  legacy materialization (role-less → admin); `promotedBy` must be the
+  acting Super Admin; timestamps must be `request.time`.
 - Bootstrap create rules require `getAfter()` proof that the SAME transaction
-  creates both the marker naming the caller and the caller's approved record.
-- Malformed writes (smuggled `role`, `idToken`, `approvedBy` on pending,
-  wrong `status`) are rejected (emulator-verified).
-- Admin records are immutable (`update/delete: false`).
+  creates both the marker naming the caller and the caller's approved record
+  (with `role` `'super_admin'` when present).
+- Malformed writes (smuggled `role` values, `idToken`, `approvedBy` on
+  pending, wrong `status`, non-list role strings, forged `promotedBy`) are
+  rejected (emulator-verified).
+- Admin identity/approval fields are immutable — the ONLY permitted update
+  to an admin record is the Super Admin role-management shape above. Records
+  are never deleted.
+- Profiles: owner-write only (must be an approved admin writing their own
+  doc), shape/size validated (`displayNameOverride` ≤ 60 chars,
+  `avatarDataUrl` a `data:image/(png|jpeg|webp);base64,` URL ≤ 140k chars);
+  admins may read any profile so admin surfaces resolve the same avatar the
+  owner sees.
 
 ## Route protection (frontend)
 
 `AuthGate` wraps the entire `BrowserRouter` **only in hosted deployments**
 (hostname ends `.web.app`/`.firebaseapp.com`). Protected content renders
-only after Firestore confirms an approved admin record; pending/rejected
-users see waiting/locked screens regardless of the URL entered, and the
-checking state prevents protected-content flash. Direct URL entry cannot
-bypass the gate because routes never mount without an admin role.
-Local dev/preview builds contain no Firebase code at all (lazy chunks).
+only after Firestore confirms an approved admin record (either role);
+pending/rejected users see waiting/locked screens regardless of the URL
+entered, and the checking state prevents protected-content flash. Direct URL
+entry cannot bypass the gate because routes never mount without an admin
+role. A PENDING user additionally watches their own `admins/{uid}` doc live,
+so the moment an admin approves them the gate swaps to the application
+without a manual refresh. Local dev/preview builds contain no Firebase code
+at all (lazy chunks).
+
+## Session context (authorized state)
+
+`SessionProvider` mounts inside the gate once a user is authorized and owns
+exactly three scoped Firestore listeners (cleaned up automatically at
+sign-out because the gate unmounts its children):
+
+1. `pendingAccess` collection — the notification bell badge/dropdown and the
+   Dashboard pending count update the moment a request arrives or is
+   resolved (no polling, no duplicate listeners);
+2. `admins` collection — Dashboard role counts (Pending/Admins/Super
+   Admins/Approved Users) and Admin Access headings stay current across
+   approvals/promotions/demotions;
+3. `profiles/{own uid}` — the signed-in user's custom avatar and display
+   name update live everywhere.
+
+## Notifications (bell)
+
+The top-right bell is a real feature for approved admins: a numeric badge
+shows the exact pending-request count (0 → no badge), and the dropdown lists
+each request (resolved avatar, name, Google email, date, Pending status)
+with **Approve / Reject** actions that run the SAME secure transactions as
+Admin Access, plus "View all" → Admin Access. Counts only change after
+Firestore confirms — nothing is faked optimistically. Zero-pending state
+shows "No pending access requests." and the bell still opens. Both top-bar
+dropdowns (bell, profile) close on outside click and Escape, keep one-open
+coordination, stay inside the viewport, and are keyboard/ARIA accessible.
+
+## Profile, roles in UI, avatars
+
+- **Profile menu** (top-right avatar): identity header (resolved avatar,
+  display name, Google email, application role) with My Profile / Change
+  Avatar / Manage Google Account (opens `myaccount.google.com` with
+  `noopener,noreferrer`) / Sign Out. **No password controls anywhere** —
+  Google Sign-In only; Google manages passwords.
+- **My Profile modal**: photo, display name (with application-only override,
+  ≤ 60 chars), read-only Google email, role (incl. "Initial Super Admin"),
+  Approved status/date, and the build stamp.
+- **Custom avatar** (Spark-compatible — Firestore, NOT Cloud Storage):
+  client pipeline validates type (PNG/JPEG/WebP) and source size (≤ 8 MB),
+  center-crops, downscales to 256×256, encodes WebP/JPEG within a ~100 KB
+  budget, and persists only that small data URL to `profiles/{uid}`. Rules
+  re-validate shape/size/encoding.
+- **Centralized avatar resolver** (priority: custom avatar → Google photo →
+  initials) is used consistently in the top bar, profile menu, My Profile,
+  Admin Access, and the notification dropdown.
+
+## Admin Access page
+
+Organized into **Pending Requests** (Approve/Reject), **Admins** (role chip;
+Super Admin viewers get a confirmed **Promote to Super Admin** action), and
+**Super Admins** (the initial bootstrap account shows "Initial Super Admin"
+with no demote control; other Super Admins can be demoted by another Super
+Admin, with confirmation; nobody can demote themselves). Promotion and
+demotion confirmations state exactly what will change. A Super Admin visit
+also runs the idempotent legacy role materialization.
+
+## Sidebar / dashboard / backend status
+
+- The sidebar promotional block ("AI made simple / All your providers in one
+  place") is removed; navigation owns the full sidebar height, scrolls
+  internally on unusually short displays, and the mobile drawer/bottom-nav
+  remain functional. The Dashboard hero watermark was removed too, so that
+  copy no longer appears anywhere.
+- The Dashboard shows an **Access Management** summary (Pending Requests —
+  clickable → Admin Access, Admins, Super Admins, Approved Users) driven by
+  real Firestore state via the session listener.
+- The sign-in card's backend status is truthful: reachable-but-401 shows
+  "Local backend: ready — connects after you sign in" (auth working as
+  designed); only actual network failure shows "offline". Signed-in admins
+  operate the backend normally (200s).
+
+## PWA update strategy
+
+The service worker uses **network-first navigation** (a redeploy is picked up
+on the next load; hashed assets stay cache-first) and a new worker activates
+promptly. The page then shows a one-time "Update available — Reload" prompt;
+the reload happens ONLY on the user's click (controller-change guarded — no
+reload loops), and registration re-checks on tab focus. Each build is
+stamped (`__BUILD_TIME__`, shown in My Profile) so online acceptance can
+prove it is testing the newest deployed bundle.
 
 ## Session behavior
 
@@ -136,11 +275,13 @@ Two INDEPENDENT backend layers protect hosted-origin API requests:
 
 Result matrix for hosted-origin requests: no token → **401**; invalid/expired
 token → **401**; valid Firebase identity without an approved `admins/{uid}`
-record (pending, rejected, unknown) → **403**; approved admin → **allowed**;
-any verification infrastructure failure (network, unexpected Firestore
-status) → **503, fail closed**. Positive admin results are cached 5 minutes
-(quota discipline); negatives are never cached, so approvals take effect on
-the user's next request.
+record (pending, rejected, unknown) → **403**; approved admin (either role —
+admin or super_admin) → **allowed**; any verification infrastructure failure
+(network, unexpected Firestore status) → **503, fail closed**. Role
+differences never affect normal API access — role management privilege lives
+only in the Firestore rules layer. Positive admin results are cached 5
+minutes (quota discipline); negatives are never cached, so approvals take
+effect on the user's next request.
 
 The client attaches `Authorization: Bearer <ID token>` to every API call in
 hosted mode. `requireFirebaseAuthForHosted` applies both layers to requests
@@ -183,33 +324,29 @@ REAL Google account (trotipac@gmail.com):
   403; PNA preflight (OPTIONS) → 204 with
   `Access-Control-Allow-Private-Network: true` and the exact origin.
 
-### Known limitation — browser Local Network Access gate
+### Browser Local Network Access gate (context-dependent)
 
 The hosted HTTPS page fetching the local backend (`http://127.0.0.1:3001`)
 is subject to Chrome's Private Network Access / Local Network Access
-enforcement (Chrome 154 in testing). The app's requests fail with
-`net::ERR_FAILED` until Chrome's per-site local-network permission is
-granted. Automated CDP grants did NOT lift it, and the permission prompt did
-not surface for synthesized gestures in the test browsers (BrowserOS neo
-additionally hard-blocks agent pages from loopback).
+enforcement (Chrome 154 in testing) **on browsers/profiles that have not
+granted the per-site permission**. Verified experience:
 
-What this means in practice:
+- In the BrowserOS Neo sessions used for both online acceptance passes,
+  loopback fetches from the hosted page reached the backend (real 401/200
+  HTTP responses) with no permission step — that environment's profiles are
+  not gated.
+- In a stock desktop Chrome that has not granted the permission, requests
+  fail with `net::ERR_FAILED` until the owner clicks Chrome's one-time
+  "allow local network" prompt (automation cannot press it).
 
-- The server side is proven correct (preflight, headers, 401/403/200 logic
-  all verified by direct probes against the running local backend).
-- On a normal desktop Chrome, loading the app and interacting with it should
-  surface Chrome's "allow access to your local network" prompt once; after
-  the owner clicks Allow, the bridge works. **This one manual confirmation
-  remains open** (a human click on browser UI — automation cannot press it).
-- If a given machine never offers the prompt, the hosted app still fully
-  serves as the authentication/admin console and honestly reports
-  "Local backend: offline"; data features then run through the local
-  launcher (the app remains fully functional locally). No security is
-  weakened to work around the gate (no wildcard CORS, no disabled browser
-  security, no Blaze-dependent proxying).
-- The full hosted→local data path (including the valid-token 200 and the
-  pending-user 403) is machine-verified by the emulator suites against the
-  same rules and the same middleware code deployed here.
+The server side is proven correct (preflight, headers, 401/403/200 logic all
+verified by direct probes and by live hosted-page calls). The sign-in card
+reports the backend truthfully either way — "ready — connects after you sign
+in" when reachable-but-unauthenticated, "offline" only for genuine network
+failure. No security is weakened to work around the gate (no wildcard CORS,
+no disabled browser security, no Blaze-dependent proxying), and the full
+hosted→local data path is machine-verified by the emulator suites against
+the same rules and the same middleware deployed here.
 
 ## Testing
 
@@ -260,19 +397,28 @@ web config (`AIza…`) present; no provider keys, tokens, or key material.
 
 ## Known limitations
 
-1. AuthGate/AdminAccess screens are hosted-only, so Playwright local-mode
-   specs cannot exercise them; they are covered by the emulator suites and
-   verified live against the deployed Hosting URL.
+1. AuthGate/AdminAccess/bell/profile screens are hosted-only, so Playwright
+   local-mode specs cannot exercise them; the authorization DATA layer is
+   covered by the emulator suites (real SDK + real rules) and the UI flows
+   are verified live against the deployed Hosting URL with BrowserOS Neo.
 2. Concurrent-first-login atomicity is guaranteed by Firestore transaction
    semantics + rules; the emulator suite verifies the sequential equivalent
    (true multi-client racing is a server-side property).
 3. Server-side admin verification confirms `admins/{uid}` exists and was
    created under the rules (bootstrap/approval paths only). There is no
-   admin-removal path in v1; removing an admin would require a rules change.
+   admin-removal path; removing an admin would require a rules change
+   (deliberate: create-only lifecycle prevents silent lockouts).
 4. A rejected user re-applying via a crafted client can re-enter the pending
    queue; an admin must still approve them (no privilege gained).
 5. Positive admin verifications are cached 5 minutes server-side; a rules
    change revoking admin status would take up to that long to propagate.
+6. The desktop header search input remains a passive control (typing does
+   not filter) — pre-existing, outside this pass's scope; "Test All" in the
+   header now runs the real lightweight test action.
+7. Live third-account pending-notification testing depends on a third real
+   Google account being available in a BrowserOS Neo profile; if absent,
+   emulator coverage stands in (see the completion-pass report for what was
+   actually verified online).
 
 ## Spark-only policy
 

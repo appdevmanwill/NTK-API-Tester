@@ -2,9 +2,13 @@
 import { Outlet, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Key, Server, Box, GitCompare, BarChart3,
-  History, FolderOpen, Settings, Plus, Play, Search, Bell, X, Menu, ShieldCheck
+  History, FolderOpen, Settings, Plus, Play, Search, X, Menu, ShieldCheck
 } from "lucide-react";
 import { isHostedDeployment } from "../lib/runtime";
+import { api } from "../lib/api";
+import NotificationBell from "./NotificationBell";
+import ProfileMenu from "./ProfileMenu";
+import { useOptionalSession } from "../auth/SessionContext";
 
 const allNavItems = [
   { to: "/", icon: LayoutDashboard, label: "Dashboard" },
@@ -29,11 +33,13 @@ const moreNavItems = [...allNavItems.slice(4), ...hostedNavItems];
 export default function Layout() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [testingAll, setTestingAll] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const moreDrawerRef = useRef<HTMLDivElement>(null);
   const moreButtonRef = useRef<HTMLButtonElement>(null);
   const toastTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const session = useOptionalSession();
 
   // Close drawer on navigation
   useEffect(() => {
@@ -93,11 +99,28 @@ export default function Layout() {
     toastTimeout.current = setTimeout(() => setToast(null), 3000);
   }, []);
 
+  // Real action: run the same lightweight Test All the Dashboard uses
+  // (cost safety — no generation), then report the summary.
+  const runTestAll = useCallback(async () => {
+    if (testingAll) return;
+    setTestingAll(true);
+    showToast("Test All started (lightweight)…");
+    try {
+      const results = await api.testAllKeys("lightweight");
+      const working = Array.isArray(results) ? results.filter((r: { status?: string }) => r.status === "working").length : 0;
+      showToast(`Test All finished — ${working}/${Array.isArray(results) ? results.length : 0} keys working`);
+    } catch (e) {
+      showToast(e instanceof Error ? `Test All failed: ${e.message}` : "Test All failed");
+    } finally {
+      setTestingAll(false);
+    }
+  }, [testingAll, showToast]);
+
   return (
     <div className="flex h-screen bg-gray-50">
       {/* Sidebar - desktop only (xl = 1280px) */}
       <aside className="hidden xl:flex xl:w-64 xl:flex-shrink-0 flex-col border-r border-gray-200 bg-white">
-        <div className="flex h-16 items-center gap-3 border-b border-gray-200 px-6">
+        <div className="flex h-16 flex-shrink-0 items-center gap-3 border-b border-gray-200 px-6">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600">
             <svg className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -108,7 +131,9 @@ export default function Layout() {
             <p className="text-[10px] text-gray-500">Test. Compare. Build Better.</p>
           </div>
         </div>
-        <nav className="flex-1 space-y-1 p-3 overflow-y-auto">
+        {/* Navigation owns the full sidebar height and scrolls internally on
+            unusually short displays — no decorative blocks consume space. */}
+        <nav className="flex-1 space-y-1 p-3 overflow-y-auto" aria-label="Main navigation">
           {[...allNavItems, ...hostedNavItems].map(({ to, icon: Icon, label }) => (
             <NavLink
               key={to}
@@ -127,12 +152,6 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-        <div className="border-t border-gray-200 p-4">
-          <div className="rounded-xl border border-primary-200 bg-primary-50 p-4">
-            <p className="text-xs font-medium text-primary-900">AI made simple</p>
-            <p className="mt-1 text-[11px] text-primary-700">All your providers in one place</p>
-          </div>
-        </div>
       </aside>
 
       {/* Main content area */}
@@ -171,17 +190,16 @@ export default function Layout() {
               <span className="hidden sm:inline">Add API Key</span>
             </button>
             <button
-              className="btn-secondary text-xs px-3 py-2 hidden sm:inline-flex"
-              onClick={() => showToast("Test All initiated")}
-              aria-label="Test All"
+              className="btn-secondary text-xs px-3 py-2 hidden sm:inline-flex disabled:opacity-50"
+              onClick={runTestAll}
+              disabled={testingAll}
+              aria-label="Test all API keys (lightweight)"
             >
               <Play className="h-4 w-4" />
-              <span>Test All</span>
+              <span>{testingAll ? "Testing…" : "Test All"}</span>
             </button>
-            <button className="relative p-2 text-gray-400 hover:text-gray-600">
-              <Bell className="h-5 w-5" />
-            </button>
-            <div className="hidden sm:flex h-8 w-8 items-center justify-center rounded-full bg-primary-600 text-xs font-medium text-white flex-shrink-0">NK</div>
+            {session && <NotificationBell />}
+            {session && <ProfileMenu />}
           </div>
         </header>
 

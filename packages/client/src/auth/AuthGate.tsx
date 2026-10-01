@@ -3,13 +3,14 @@
  *
  * Google is the ONLY sign-in method (no passwords, no registration form).
  * After authentication the Firestore access-control layer decides the screen:
- *   admin   -> the main application (children)
- *   pending -> "Access request submitted" waiting screen
- *   rejected-> locked "not approved" screen
+ *   super_admin / admin -> the main application (children in SessionProvider)
+ *   pending             -> "Access request submitted" waiting screen
+ *   rejected            -> locked "not approved" screen
  *
  * First-user bootstrap is atomic (Firestore transaction + security rules):
- * exactly one Google account can become the INITIAL ADMIN. Later users are
- * pending until an existing admin approves them.
+ * exactly one Google account can become the INITIAL SUPER ADMIN. Later users
+ * are pending until an existing admin approves them (they become plain
+ * admins); a Super Admin may promote admins to Super Admin afterwards.
  *
  * Data protection does not depend on this gate alone: the local backend only
  * speaks to explicitly allowlisted origins over loopback and verifies Firebase
@@ -24,20 +25,38 @@ import {
   type Auth,
   type User,
 } from "firebase/auth";
-import { getFirebaseAuth } from "./firebase";
-import { establishAccess, resolveAccessRoleForUser, type AccessRole } from "./access";
+import { doc, onSnapshot } from "firebase/firestore";
+import { getFirestore } from "firebase/firestore";
+import { getFirebaseAuth, getFirebaseApp } from "./firebase";
+import {
+  establishAccess,
+  resolveAccessRoleForUser,
+  type AccessResolution,
+  type AccessRole,
+} from "./access";
+import { canEnterApplication } from "./accessCore";
 import { resolveApiBase, setApiTokenProvider } from "../lib/runtime";
+import { SessionProvider } from "./SessionContext";
 
 type GateStatus = "checking" | "signed-out" | "authorizing" | AccessRole;
-type BackendStatus = "checking" | "online" | "offline";
+type BackendStatus = "checking" | "online" | "auth-required" | "offline";
 
-/** Quick probe of the local backend, shown as guidance on the sign-in card. */
-async function probeBackend(signal: AbortSignal): Promise<boolean> {
+/**
+ * Probe the local backend, distinguishing three truthful states:
+ *   online        -> reachable and responding OK;
+ *   auth-required -> REACHABLE but correctly refusing unauthenticated calls
+ *                    (the hosted deployment returns 401 before sign-in —
+ *                    that is the security model working, not an outage);
+ *   offline       -> actual network failure / unreachable.
+ */
+async function probeBackend(signal: AbortSignal): Promise<BackendStatus> {
   try {
     const res = await fetch(`${resolveApiBase()}/health`, { signal });
-    return res.ok;
+    if (res.ok) return "online";
+    if (res.status === 401 || res.status === 403) return "auth-required";
+    return "offline";
   } catch {
-    return false;
+    return "offline";
   }
 }
 
@@ -45,6 +64,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   const [auth] = useState<Auth>(() => getFirebaseAuth());
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<GateStatus>("checking");
+  const [resolution, setResolution] = useState<AccessResolution | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [backend, setBackend] = useState<BackendStatus>("checking");
 
@@ -56,17 +76,22 @@ export default function AuthGate({ children }: { children: ReactNode }) {
         setApiTokenProvider(next ? async () => next.getIdToken() : null);
         if (!next) {
           setStatus("signed-out");
+          setResolution(null);
           return;
         }
         setStatus("authorizing");
         // On refresh this only reads existing records (no writes); after a
         // fresh sign-in establishAccess performs the bootstrap-or-request flow.
         resolveAccessRoleForUser(next.uid)
-          .then((role) => {
-            if (role === "unsubmitted") return establishAccess(next);
-            return role;
+          .then((result) => {
+            if (result.role === "unsubmitted") return establishAccess(next);
+            return result;
           })
-          .then(setStatus)
+          .then((result: AccessResolution) => {
+            if (result.role === "unsubmitted") return; // establishAccess never returns this
+            setResolution(result);
+            setStatus(result.role);
+          })
           .catch((err: unknown) => {
             setError(err instanceof Error ? err.message : "Authorization check failed.");
             setStatus("signed-out");
@@ -75,9 +100,34 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     [auth],
   );
 
+  // Live approval flip for PENDING users: watch the user's own admins record
+  // (rules allow reading your own doc). The moment an admin approves, the
+  // gate swaps to the application without a manual refresh.
+  useEffect(() => {
+    if (status !== "pending" || !user) return;
+    const database = getFirestore(getFirebaseApp());
+    const unsub = onSnapshot(
+      doc(database, "admins", user.uid),
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() as Record<string, unknown>;
+          if (data.status === "approved") {
+            const role = data.role === "super_admin" ? "super_admin" : "admin";
+            setResolution((prev) => ({ role, initialAdminUid: prev?.initialAdminUid ?? null }));
+            setStatus(role);
+          }
+        }
+      },
+      () => {
+        /* reads failing here leave the pending screen as-is (refresh still works) */
+      },
+    );
+    return () => unsub();
+  }, [status, user]);
+
   useEffect(() => {
     const controller = new AbortController();
-    probeBackend(controller.signal).then((online) => setBackend(online ? "online" : "offline"));
+    probeBackend(controller.signal).then((state) => setBackend(state));
     return () => controller.abort();
   }, [status === "signed-out"]);
 
@@ -108,7 +158,13 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     );
   }
 
-  if (status === "admin") return <>{children}</>;
+  if (canEnterApplication(status) && user && resolution) {
+    return (
+      <SessionProvider user={user} role={status} initialAdminUid={resolution.initialAdminUid}>
+        {children}
+      </SessionProvider>
+    );
+  }
 
   if (status === "pending" || status === "rejected") {
     return (
@@ -125,8 +181,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
               An administrator must approve your account before you can use NTK API Tester.
             </p>
             <p className="mt-2 text-xs text-slate-400">
-              This screen updates automatically after approval — sign out and sign back in, or
-              refresh, once an administrator has approved you.
+              This screen updates automatically once an administrator approves you.
             </p>
           </>
         ) : (
@@ -161,17 +216,21 @@ export default function AuthGate({ children }: { children: ReactNode }) {
           "mt-4 rounded-lg px-3 py-2 text-xs " +
           (backend === "online"
             ? "bg-emerald-50 text-emerald-700"
-            : backend === "offline"
-              ? "bg-amber-50 text-amber-700"
-              : "bg-slate-50 text-slate-500")
+            : backend === "auth-required"
+              ? "bg-emerald-50 text-emerald-700"
+              : backend === "offline"
+                ? "bg-amber-50 text-amber-700"
+                : "bg-slate-50 text-slate-500")
         }
         role="status"
       >
         {backend === "online"
           ? "Local backend: online"
-          : backend === "offline"
-            ? "Local backend: offline — start NTK API Tester on this computer"
-            : "Checking local backend…"}
+          : backend === "auth-required"
+            ? "Local backend: ready — connects after you sign in"
+            : backend === "offline"
+              ? "Local backend: offline — start NTK API Tester on this computer"
+              : "Checking local backend…"}
       </div>
 
       <button
@@ -194,7 +253,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       )}
 
       <p className="mt-6 text-[11px] leading-relaxed text-slate-400">
-        The first account to sign in becomes the initial administrator. Later
+        The first account to sign in becomes the initial Super Admin. Later
         accounts require administrator approval. Your API keys live in the
         encrypted local vault on this computer and are never sent to the cloud.
       </p>

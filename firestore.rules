@@ -1,19 +1,29 @@
 rules_version = '2';
 
 // NTK API Tester — Firebase Spark access-control rules (Google sign-in,
-// first-user bootstrap admin, admin approval flow).
+// first-user bootstrap Super Admin, admin approval flow, role management).
 //
 // These rules are the authorization boundary, independent of the frontend:
 //   - unauthenticated callers get nothing;
 //   - authenticated-but-unapproved users may only create/read their OWN
 //     pendingAccess request;
-//   - only existing approved admins see requests/admins and approve/reject;
-//   - the initial-admin bootstrap happens exactly once, atomically: the
-//     creator must write system/accessBootstrap AND their own admins record
-//     in one transaction (getAfter ties them together), and only while no
-//     bootstrap exists.
-// No rule uses `allow read, write: if true`. Documents hold safe identity
-// metadata only — never tokens, passwords, or provider credentials.
+//   - only existing approved admins (role admin OR super_admin) see
+//     requests/admins and approve/reject;
+//   - only a SUPER ADMIN may change administrator roles (promote/demote);
+//   - nobody may change their own role, and the initial bootstrap Super
+//     Admin (system/accessBootstrap.initialAdminUid) can never be demoted
+//     or have their record altered;
+//   - role values are pinned: approval creates admins with role 'admin'
+//     only, bootstrap creates the initial Super Admin, and role updates may
+//     only transition admin <-> super_admin on the role-management fields;
+//   - profiles/{uid} holds small safe avatar/display-name overrides; only
+//     the owner may write, with shape/size validated here.
+//
+// Backward compatibility: legacy admin records created before the `role`
+// field existed resolve by the bootstrap marker — initialAdminUid is the
+// Super Admin, every other legacy admin is a plain admin. No rule uses
+// `allow read, write: if true`. Documents hold safe identity metadata only —
+// never tokens, passwords, or provider credentials.
 
 service cloud.firestore {
   match /databases/{db}/documents {
@@ -22,13 +32,32 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function callerAdminDoc() {
+      return get(/databases/$(db)/documents/admins/$(request.auth.uid)).data;
+    }
+
     function isAdmin() {
       return signedIn()
         && exists(/databases/$(db)/documents/admins/$(request.auth.uid));
     }
 
+    function initialAdminUid() {
+      return get(/databases/$(db)/documents/system/accessBootstrap).data.initialAdminUid;
+    }
+
+    // SUPER ADMIN: explicit persisted role, or the legacy bootstrap record
+    // (uid match, role not yet materialized). A legacy non-bootstrap admin
+    // (no role field) is a plain admin.
+    function isSuperAdmin() {
+      return isAdmin()
+        && (
+          ('role' in callerAdminDoc() && callerAdminDoc().role == 'super_admin')
+          || (request.auth.uid == initialAdminUid() && !('role' in callerAdminDoc()))
+        );
+    }
+
     // ---- Bootstrap marker -------------------------------------------------
-    // Created once, with the initial admin, in the same transaction.
+    // Created once, with the initial Super Admin, in the same transaction.
     match /system/accessBootstrap {
       allow get: if signedIn();
       allow create: if signedIn()
@@ -46,14 +75,17 @@ service cloud.firestore {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(
+        && request.resource.data.keys().hasAll(
              ['uid', 'email', 'displayName', 'photoURL', 'status', 'approvedAt', 'approvedBy', 'createdAt'])
+        && request.resource.data.keys().hasOnly(
+             ['uid', 'email', 'displayName', 'photoURL', 'status', 'approvedAt', 'approvedBy', 'createdAt', 'role'])
         && request.resource.data.uid == uid
         && request.resource.data.status == 'approved'
         && request.resource.data.createdAt == request.time
         && (
           // Initial bootstrap: only while no bootstrap/admin exists; the same
           // transaction must create the bootstrap marker naming this user.
+          // The role field, when present, must be super_admin.
           (
             !exists(/databases/$(db)/documents/system/accessBootstrap)
             && !exists(/databases/$(db)/documents/admins/$(request.auth.uid))
@@ -61,18 +93,53 @@ service cloud.firestore {
             && request.resource.data.approvedBy == 'bootstrap'
             && getAfter(/databases/$(db)/documents/system/accessBootstrap).data.initialized == true
             && getAfter(/databases/$(db)/documents/system/accessBootstrap).data.initialAdminUid == request.auth.uid
+            && (!('role' in request.resource.data) || request.resource.data.role == 'super_admin')
           )
           ||
           // Approval path: an existing admin approves a user who has a
           // pending request; the admin signs the record with their own uid.
+          // An approver can NEVER attach a privileged role: only 'admin'.
           (
             isAdmin()
             && request.resource.data.approvedBy == request.auth.uid
             && exists(/databases/$(db)/documents/pendingAccess/$(uid))
+            && (!('role' in request.resource.data) || request.resource.data.role == 'admin')
           )
         );
-      // Admin records are immutable once created (create-only lifecycle).
-      allow update: if false;
+      // Role management (Super Admin only): the only permitted update.
+      //   - never yourself (no self-promotion / self-demotion);
+      //   - never the initial bootstrap Super Admin (permanently protected);
+      //   - only the role-management fields may change, and only a genuine
+      //     admin -> super_admin or super_admin -> admin transition on an
+      //     approved record, signed by the acting Super Admin.
+      allow update: if isSuperAdmin()
+        && uid != request.auth.uid
+        && uid != initialAdminUid()
+        && resource.data.status == 'approved'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['role', 'promotedAt', 'promotedBy', 'updatedAt'])
+        && request.resource.data.role in ['admin', 'super_admin']
+        && request.resource.data.promotedBy == request.auth.uid
+        && request.resource.data.promotedAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (
+          // Promote: plain admin (or legacy role-less admin) -> super_admin
+          (request.resource.data.role == 'super_admin'
+            && (!('role' in resource.data) || resource.data.role == 'admin'))
+          ||
+          // Demote: explicit super_admin -> admin
+          (request.resource.data.role == 'admin'
+            && 'role' in resource.data
+            && resource.data.role == 'super_admin')
+          ||
+          // Legacy materialization: persist role 'admin' onto a role-less
+          // legacy record. This grants nothing — the read path already
+          // resolves such records as plain admin — and the only legacy
+          // role-less SUPER (the bootstrap uid) is excluded above.
+          (request.resource.data.role == 'admin'
+            && !('role' in resource.data))
+        );
+      // Admin records are never deleted (create + role-update lifecycle only).
       allow delete: if false;
     }
 
@@ -104,6 +171,33 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow update: if false;
       allow delete: if false;
+    }
+
+    // ---- Application profiles (avatar / display-name overrides) ------------
+    // Small, safe, owner-written documents. Admins may read any profile so
+    // admin surfaces can resolve the same avatar the owner sees. Only an
+    // APPROVED admin may write (their own doc only), with shape/size validated.
+    match /profiles/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && isAdmin()
+        && request.resource.data.keys().hasOnly(['displayNameOverride', 'avatarDataUrl', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && (
+          request.resource.data.displayNameOverride == null
+          || (request.resource.data.displayNameOverride is string
+              && request.resource.data.displayNameOverride.size() > 0
+              && request.resource.data.displayNameOverride.size() <= 60)
+        )
+        && (
+          request.resource.data.avatarDataUrl == null
+          || (request.resource.data.avatarDataUrl is string
+              && request.resource.data.avatarDataUrl.size() <= 140000
+              && request.resource.data.avatarDataUrl.matches('data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+'))
+        );
+      allow delete: if signedIn() && request.auth.uid == uid;
     }
 
     // Everything else is denied by default (no catch-all match).
