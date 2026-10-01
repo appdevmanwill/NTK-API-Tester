@@ -1,0 +1,60 @@
+# NTK API Tester v1.0
+
+Test, compare and manage AI API credentials locally. The 28-provider registry includes implemented adapters, compatible integrations and clearly labeled setup/catalog entries. Future credentials can be added without changing source code when their provider protocol is already implemented.
+
+## Quick start on Windows
+
+1. Extract the complete FINAL ZIP into a folder you control.
+2. Install a supported Node.js release from [nodejs.org](https://nodejs.org). Node 22/24 are suitable; final verification records the exact tested version.
+3. Double-click **START-NTK-API-Tester.cmd**. On first use it installs locked dependencies with npm ci; internet is needed.
+4. Wait for the browser to open at http://127.0.0.1:5173. Keep the launcher window open. Ctrl+C stops the app.
+
+The launcher waits for backend and frontend health, binds to loopback, refuses occupied ports and works from the extracted folder without machine-specific paths. Existing start-server.cmd, run-server.bat, start-client.cmd and start-vite.js are retained as portable entrypoints. Terminal users can run npm ci then node scripts/launch-local.cjs all.
+
+The package requires Chromium for automated verification: if Playwright reports it missing, run npx playwright install chromium. This is a test-only prerequisite, not needed to use the app in your browser.
+
+## Add or obtain a key
+
+Open **API Keys → Add API Key**, choose a provider, then use **Get API Key** or **Setup required** to reach the official provider destination. Official Docs and known pricing links explain account requirements. Free badges are qualified provider information; they do not prove your account entitlement or make every model free. Paste your credential privately in the key field. **Save Only** makes no provider test; **Save & Test** performs lightweight authentication/discovery.
+
+The key is encrypted locally. It is sent to the selected provider only when a provider operation is requested. Custom endpoints must be explicitly trusted. Cloud/catalog-only entries do not gain an implementation merely by adding a credential.
+
+## Validate configured providers
+
+Open **Providers → Validate All Configured Providers**. Missing credentials are **NOT CONFIGURED**, not application failures. Every configured provider is processed independently. Default checks are lightweight. Optional documented zero-cost testing is guarded; previous successes are retained, and OpenRouter generation remains deferred. This FINAL release pass performed no live generation.
+
+With the local backend running: npm run validate:providers. Optional -- --free enables eligible zero-cost tests; it is not required for normal lightweight validation. Existing individual generation/comparison controls can incur provider charges when you deliberately use paid models.
+
+## Provider status
+
+Accepted live evidence is dated September 30, 2026: Groq generation PASS; OpenRouter authentication/discovery PASS with controlled generation deferred by 429; Gemini native authentication/discovery PASS with generation not performed under the zero-paid-inference policy; Zen catalog/auth probe PASS but generation HTTP 403. The other 24 providers are NOT CONFIGURED. No claim that all 28 are live tested.
+
+See [FINAL_RELEASE_NOTES_v1.0.md](FINAL_RELEASE_NOTES_v1.0.md) and [the complete V16 provider matrix](MULTI_PROVIDER_VALIDATION_V16.md).
+
+## Data, backup and security
+
+The supported launch methods consistently use **packages/server/data/**. Both the database and its .encryption-key file are required for restoration. An older root data/ directory, if present, is a separate legacy store; the launcher does not merge, delete or switch to it. Keep it privately until you decide what to do with it.
+
+- [Backup and restore](docs/BACKUP_RESTORE.md)
+- [Security and local trust boundary](SECURITY.md)
+- [Deferred deployment credential cleanup](DEPLOYMENT_CREDENTIAL_CLEANUP.md)
+
+The FINAL ZIP contains source and sanitized evidence, not retained runtime credentials.
+
+## Troubleshooting
+
+| Issue | Action |
+|---|---|
+| Node not found | Install Node.js, reopen the launcher. |
+| Dependency installation fails | Check internet and Node compatibility; retry npm ci. Preserve package-lock.json. Do not use audit fix --force as troubleshooting. |
+| Port 3001/5173 occupied | Close the other app you started, then retry. The launcher refuses to kill or reuse its owner. |
+| Database locked | Stop your other NTK instances before retrying. |
+| Restored keys missing | Verify you restored the complete packages/server/data folder, including its original master key. |
+| Provider 401/403/429 | Consult provider/account status; successful discovery does not prove generation permission. |
+| Verification ports 43001/45173 occupied | Stop the test process you own and rerun. Verification never reuses a stale listener. |
+
+## Verification and review
+
+From the project folder: **npm ci**, **npm run verify**, **npm audit --omit=dev**. The browser harness automatically starts isolated servers, waits for real readiness, uses an empty in-memory database and synthetic encryption storage, and shuts down its processes. No manual prestart is supported. Separated shared/unit/integration/migration/responsive/onboarding suites retain unique counts.
+
+See [VERIFY_RESULTS.txt](VERIFY_RESULTS.txt), [REVIEW_HANDOFF.md](REVIEW_HANDOFF.md) and the external ZIP_VERIFICATION_FINAL.txt supplied beside the immutable FINAL archive. This is a local application release, not a public deployment.

@@ -1,0 +1,8 @@
+{
+  "offlineOnly": true,
+  "allAppHttpMocked": true,
+  "numeric429DailyAndImmediateSeparated": true,
+  "headerless503DoesNotDisplayDailyAsImmediate": true,
+  "mobileOverflow": false,
+  "liveProviderRequests": 0
+}

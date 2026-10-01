@@ -1,0 +1,78 @@
+# ============================================================
+# NTK API Tester — Git ignore rules
+# Keeps the repo to clean source, tests, docs and safe evidence.
+# ============================================================
+
+# --- Dependencies / builds ---
+node_modules/
+dist/
+build/
+out/
+coverage/
+
+# --- Test / automation artifacts ---
+.agent-work/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# --- Secrets and credentials (NEVER COMMIT) ---
+.env
+.env.*
+.env.local
+.env.development
+.env.production
+!.env.example
+.encryption-key
+*.encryption-key
+*.key
+*.pem
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+
+# --- Runtime data (NEVER COMMIT) ---
+data/
+runtime/
+tmp/
+temp/
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+*.bak
+*.backup
+
+# --- Archives / private backups (NEVER COMMIT) ---
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.ps1.bak
+
+# --- Logs ---
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- OS / editor junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.swp
+*~
+.idea/
+.vscode/
+!.vscode/extensions.json
+
+# --- Local tooling state ---
+.zcode/
+.claude/
+.ntk-browser/

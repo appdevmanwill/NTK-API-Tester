@@ -1,0 +1,18 @@
+{
+  "date": "2026-09-30",
+  "environment": "Windows, Node.js 26.7.0, isolated SQLite",
+  "npmCiExit": 0,
+  "verifyExit": 0,
+  "runtimeAuditExit": 0,
+  "runtimeVulnerabilities": 0,
+  "shared": 24,
+  "unit": 237,
+  "integration": 64,
+  "migration": 25,
+  "responsive": 306,
+  "onboarding": 6,
+  "total": 662,
+  "sourceFilesCompared": 113,
+  "sourceDifferences": 0,
+  "paidInferenceBudget": 0
+}

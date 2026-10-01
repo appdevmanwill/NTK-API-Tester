@@ -1,0 +1,442 @@
+[
+  {
+    "providerId": "openrouter",
+    "status": "operational",
+    "counts": {
+      "free": 20,
+      "paid": 438,
+      "unknown": 6
+    },
+    "models": {
+      "count": 464,
+      "uniqueModels": 464
+    },
+    "access": [
+      {
+        "classification": "listed_not_verified",
+        "source": "provider_catalog",
+        "count": 461
+      },
+      {
+        "classification": "verified_generation",
+        "source": "verified_generation",
+        "count": 3
+      }
+    ],
+    "history": [
+      {
+        "test_type": "auth",
+        "model": null,
+        "status": "pass",
+        "response_time_ms": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": null,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T09:37:32.202Z"
+      },
+      {
+        "test_type": "generation",
+        "model": "google/gemma-4-26b-a4b-it:free",
+        "status": "fail",
+        "response_time_ms": 745,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": 0,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T09:39:25.980Z"
+      },
+      {
+        "test_type": "auth",
+        "model": null,
+        "status": "pass",
+        "response_time_ms": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": null,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T12:09:45.908Z"
+      },
+      {
+        "test_type": "generation",
+        "model": "poolside/laguna-xs-2.1:free",
+        "status": "fail",
+        "response_time_ms": 838,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": 0,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T12:12:13.349Z"
+      },
+      {
+        "test_type": "compare",
+        "model": "cohere/north-mini-code:free",
+        "status": "pass",
+        "response_time_ms": 1510,
+        "input_tokens": 7,
+        "output_tokens": 198,
+        "total_tokens": 205,
+        "estimated_cost": 0,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T14:18:48.974Z"
+      },
+      {
+        "test_type": "compare",
+        "model": "cohere/north-mini-code:free",
+        "status": "pass",
+        "response_time_ms": 714,
+        "input_tokens": 6,
+        "output_tokens": 198,
+        "total_tokens": 204,
+        "estimated_cost": 0,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T14:19:18.941Z"
+      },
+      {
+        "test_type": "compare",
+        "model": "aion-labs/aion-2.0",
+        "status": "pass",
+        "response_time_ms": 2310,
+        "input_tokens": 9,
+        "output_tokens": 200,
+        "total_tokens": 209,
+        "estimated_cost": 0.00032720000000000004,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T14:20:50.117Z"
+      },
+      {
+        "test_type": "generation",
+        "model": "typesafe/jev-router",
+        "status": "pass",
+        "response_time_ms": 1879,
+        "input_tokens": 12,
+        "output_tokens": 10,
+        "total_tokens": 22,
+        "estimated_cost": null,
+        "provider_reported_cost": 0.0000062,
+        "timestamp": "2026-09-30T14:22:19.580Z"
+      },
+      {
+        "test_type": "auth",
+        "model": null,
+        "status": "pass",
+        "response_time_ms": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": null,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T15:20:43.422Z"
+      }
+    ],
+    "usage": [
+      {
+        "model_id": "cohere/north-mini-code:free",
+        "status": "success",
+        "input_tokens": 7,
+        "output_tokens": 198,
+        "total_tokens": 205,
+        "estimated_cost": 0,
+        "provider_reported_cost": null,
+        "source": "ntk_tester_observed",
+        "timestamp": "2026-09-30T14:18:48.974Z"
+      },
+      {
+        "model_id": "cohere/north-mini-code:free",
+        "status": "success",
+        "input_tokens": 6,
+        "output_tokens": 198,
+        "total_tokens": 204,
+        "estimated_cost": 0,
+        "provider_reported_cost": null,
+        "source": "ntk_tester_observed",
+        "timestamp": "2026-09-30T14:19:18.941Z"
+      },
+      {
+        "model_id": "aion-labs/aion-2.0",
+        "status": "success",
+        "input_tokens": 9,
+        "output_tokens": 200,
+        "total_tokens": 209,
+        "estimated_cost": 0.00032720000000000004,
+        "provider_reported_cost": null,
+        "source": "ntk_tester_observed",
+        "timestamp": "2026-09-30T14:20:50.117Z"
+      },
+      {
+        "model_id": "typesafe/jev-router",
+        "status": "success",
+        "input_tokens": 12,
+        "output_tokens": 10,
+        "total_tokens": 22,
+        "estimated_cost": null,
+        "provider_reported_cost": 0.0000062,
+        "source": "ntk_tester_observed",
+        "timestamp": "2026-09-30T14:22:19.767Z"
+      }
+    ],
+    "snapshots": {
+      "count": 6
+    }
+  },
+  {
+    "providerId": "groq",
+    "status": "operational",
+    "counts": {
+      "free": 0,
+      "paid": 10,
+      "unknown": 1
+    },
+    "models": {
+      "count": 11,
+      "uniqueModels": 11
+    },
+    "access": [
+      {
+        "classification": "listed_not_verified",
+        "source": "provider_catalog",
+        "count": 10
+      },
+      {
+        "classification": "verified_generation",
+        "source": "verified_generation",
+        "count": 1
+      }
+    ],
+    "history": [
+      {
+        "test_type": "auth",
+        "model": null,
+        "status": "pass",
+        "response_time_ms": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": null,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T11:57:44.397Z"
+      },
+      {
+        "test_type": "generation",
+        "model": "openai/gpt-oss-20b",
+        "status": "pass",
+        "response_time_ms": 251,
+        "input_tokens": 79,
+        "output_tokens": 19,
+        "total_tokens": 98,
+        "estimated_cost": 0.000011625000000000001,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T11:58:02.143Z"
+      },
+      {
+        "test_type": "auth",
+        "model": null,
+        "status": "pass",
+        "response_time_ms": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": null,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T11:58:02.143Z"
+      },
+      {
+        "test_type": "compare",
+        "model": "allam-2-7b",
+        "status": "fail",
+        "response_time_ms": 504,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": null,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T14:20:45.627Z"
+      },
+      {
+        "test_type": "auth",
+        "model": null,
+        "status": "pass",
+        "response_time_ms": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": null,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T15:20:47.528Z"
+      }
+    ],
+    "usage": [
+      {
+        "model_id": "openai/gpt-oss-20b",
+        "status": "success",
+        "input_tokens": 79,
+        "output_tokens": 19,
+        "total_tokens": 98,
+        "estimated_cost": 0.000011625000000000001,
+        "provider_reported_cost": null,
+        "source": "ntk_tester_observed",
+        "timestamp": "2026-09-30T11:58:02.143Z"
+      }
+    ],
+    "snapshots": {
+      "count": 0
+    }
+  },
+  {
+    "providerId": "opencode-zen",
+    "status": "operational",
+    "counts": {
+      "free": 9,
+      "paid": 55,
+      "unknown": 15
+    },
+    "models": {
+      "count": 79,
+      "uniqueModels": 79
+    },
+    "access": [
+      {
+        "classification": "listed_not_verified",
+        "source": "provider_catalog",
+        "count": 61
+      },
+      {
+        "classification": "unknown",
+        "source": "provider_catalog",
+        "count": 18
+      }
+    ],
+    "history": [
+      {
+        "test_type": "auth",
+        "model": null,
+        "status": "pass",
+        "response_time_ms": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": null,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T14:34:06.792Z"
+      },
+      {
+        "test_type": "auth",
+        "model": null,
+        "status": "pass",
+        "response_time_ms": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": null,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T15:20:45.150Z"
+      },
+      {
+        "test_type": "generation",
+        "model": "big-pickle",
+        "status": "fail",
+        "response_time_ms": 349,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": 0,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T15:20:47.503Z"
+      }
+    ],
+    "usage": [],
+    "snapshots": {
+      "count": 0
+    }
+  },
+  {
+    "providerId": "google-gemini",
+    "status": "operational",
+    "counts": {
+      "free": 0,
+      "paid": 0,
+      "unknown": 61
+    },
+    "models": {
+      "count": 61,
+      "uniqueModels": 61
+    },
+    "access": [
+      {
+        "classification": "listed_not_verified",
+        "source": "provider_catalog",
+        "count": 61
+      }
+    ],
+    "history": [
+      {
+        "test_type": "auth",
+        "model": null,
+        "status": "fail",
+        "response_time_ms": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": null,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T14:35:01.833Z"
+      },
+      {
+        "test_type": "auth",
+        "model": null,
+        "status": "fail",
+        "response_time_ms": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": null,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T14:35:26.202Z"
+      },
+      {
+        "test_type": "auth",
+        "model": null,
+        "status": "fail",
+        "response_time_ms": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": null,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T14:51:11.857Z"
+      },
+      {
+        "test_type": "auth",
+        "model": null,
+        "status": "pass",
+        "response_time_ms": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": null,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T14:55:58.727Z"
+      },
+      {
+        "test_type": "auth",
+        "model": null,
+        "status": "pass",
+        "response_time_ms": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "total_tokens": null,
+        "estimated_cost": null,
+        "provider_reported_cost": null,
+        "timestamp": "2026-09-30T15:20:42.817Z"
+      }
+    ],
+    "usage": [],
+    "snapshots": {
+      "count": 0
+    }
+  }
+]

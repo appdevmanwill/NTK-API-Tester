@@ -1,0 +1,21 @@
+{
+  "date": "2026-10-01",
+  "npmCi": 0,
+  "verify": 0,
+  "runtimeAudit": 0,
+  "runtimeVulnerabilities": 0,
+  "shared": 24,
+  "unit": 237,
+  "integration": 64,
+  "migration": 25,
+  "responsive": 306,
+  "onboarding": 8,
+  "total": 664,
+  "manualPrestart": false,
+  "isolatedPorts": [
+    43001,
+    45173
+  ],
+  "listenerCleanup": "PASS",
+  "liveGenerationRequests": 0
+}

@@ -1,0 +1,30 @@
+{
+  "keyId": "1a908a93-2654-4440-b4a5-032ac315485c",
+  "providerId": "google-gemini",
+  "status": "unknown_error",
+  "testedAt": "2026-09-30T14:51:11.857Z",
+  "auth": {
+    "ok": false,
+    "error": "HTTP 404 (Not Found)"
+  },
+  "models": {
+    "count": 0,
+    "freeCount": 0,
+    "paidCount": 0,
+    "unknownCount": 0,
+    "error": "HTTP 404 (Not Found)"
+  },
+  "modelsTested": [],
+  "chat": null,
+  "quota": null,
+  "errors": [
+    "HTTP 404 (Not Found)"
+  ],
+  "persisted": {
+    "providerKeyDataPersisted": false,
+    "modelsPersisted": false,
+    "testHistoryPersisted": true,
+    "usagePersisted": false,
+    "quotaPersisted": false
+  }
+}

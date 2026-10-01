@@ -1,0 +1,17 @@
+{
+  "name": "NTK API Tester",
+  "short_name": "NTK API",
+  "description": "Test. Compare. Build Better. - Know which APIs work, what they can access, and when their limits reset.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f9fafb",
+  "theme_color": "#2563eb",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

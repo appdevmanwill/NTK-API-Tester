@@ -1,0 +1,138 @@
+[
+  {
+    "modelId": "poolside/laguna-xs-2.1:free",
+    "httpStatus": 200,
+    "fetchedAt": "2026-09-30T12:11:01.857Z",
+    "architecture": {
+      "tokenizer": "Other",
+      "instruct_type": null,
+      "modality": "text->text",
+      "input_modalities": [
+        "text"
+      ],
+      "output_modalities": [
+        "text"
+      ]
+    },
+    "endpointCount": 1,
+    "endpoints": [
+      {
+        "providerName": "Poolside",
+        "pricing": {
+          "prompt": "0",
+          "completion": "0",
+          "discount": 0
+        },
+        "supportedParameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "max_tokens",
+          "tools",
+          "tool_choice"
+        ],
+        "status": 0,
+        "uptimeLast30m": 99.93086761147597,
+        "latencyLast30m": null,
+        "throughputLast30m": null,
+        "contextLength": 262144,
+        "maxCompletionTokens": 32768
+      }
+    ]
+  },
+  {
+    "modelId": "thinkingmachines/inkling-small:free",
+    "httpStatus": 200,
+    "fetchedAt": "2026-09-30T12:11:01.850Z",
+    "architecture": {
+      "tokenizer": "Other",
+      "instruct_type": null,
+      "modality": "text+image+audio->text",
+      "input_modalities": [
+        "text",
+        "image",
+        "audio"
+      ],
+      "output_modalities": [
+        "text"
+      ]
+    },
+    "endpointCount": 1,
+    "endpoints": [
+      {
+        "providerName": "Thinking Machines",
+        "pricing": {
+          "prompt": "0",
+          "completion": "0",
+          "discount": 0
+        },
+        "supportedParameters": [
+          "reasoning",
+          "include_reasoning",
+          "temperature",
+          "top_p",
+          "max_tokens",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "seed",
+          "tools",
+          "reasoning_effort"
+        ],
+        "status": 0,
+        "uptimeLast30m": 99.92536199432752,
+        "latencyLast30m": null,
+        "throughputLast30m": null,
+        "contextLength": 1048576,
+        "maxCompletionTokens": 262144
+      }
+    ]
+  },
+  {
+    "modelId": "cohere/north-mini-code:free",
+    "httpStatus": 200,
+    "fetchedAt": "2026-09-30T12:11:01.852Z",
+    "architecture": {
+      "tokenizer": "Cohere",
+      "instruct_type": null,
+      "modality": "text->text",
+      "input_modalities": [
+        "text"
+      ],
+      "output_modalities": [
+        "text"
+      ]
+    },
+    "endpointCount": 1,
+    "endpoints": [
+      {
+        "providerName": "Cohere",
+        "pricing": {
+          "prompt": "0",
+          "completion": "0",
+          "discount": 0
+        },
+        "supportedParameters": [
+          "reasoning",
+          "include_reasoning",
+          "max_tokens",
+          "temperature",
+          "top_p",
+          "stop",
+          "frequency_penalty",
+          "presence_penalty",
+          "top_k",
+          "seed",
+          "tools",
+          "tool_choice"
+        ],
+        "status": 0,
+        "uptimeLast30m": 97.26679712981084,
+        "latencyLast30m": null,
+        "throughputLast30m": null,
+        "contextLength": 256000,
+        "maxCompletionTokens": 64000
+      }
+    ]
+  }
+]

@@ -1,0 +1,2354 @@
+NTK API Tester v1.0 — FINAL source verification
+Date: 2026-10-01 Africa/Lagos. Windows, Node 26.7.0 / npm 11.19.0.
+Normal source workspace: C:/Users/NTK/Projects/NTK Projects/NTK API Tester
+
+Required sequence: npm ci exit 0; npm run verify exit 0; npm audit --omit=dev exit 0 / zero runtime vulnerabilities.
+No existing normal/test listeners before sequence on 3001,5173,43001,45173. No manual server prestart.
+Browser verification self-started API 43001 and UI 45173, with explicit health gates, an empty production SQLite in-memory connection and synthetic encryption-key storage. Existing servers are never reused. Listener cleanup PASS.
+
+NON-OVERLAPPING SUITES
+Shared 24 PASS
+Unit 237 PASS
+Real SQLite integration 64 PASS
+Migration 25 PASS
+Responsive 306 PASS
+Onboarding 8 PASS
+Unique total 664 PASS
+All type checks and client/server builds PASS.
+
+ADDITIONAL PROOF
+Two occupied-port refusals PASS; foreign listeners left intact.
+Windows START-NTK-API-Tester.cmd --no-browser launch PASS: backend health 200, frontend proxy health 200, saved-keys endpoint 200 / four canonical V16 credentials retained. Automatic readiness, portable paths, consistent packages/server/data storage. Owned launch processes stopped afterward.
+Offline mobile Providers/Add API Key inspected: official Gemini destination, empty password field, no page errors or document overflow. Screenshots under docs/evidence/final. BrowserOS tools unavailable; project Playwright fallback disclosed. No live provider generation/authentication/discovery repeated in this release pass. Accepted September 30 provider evidence preserved.
+
+SECURITY / PRESERVATION
+Fixed-endpoint redirect controls, loopback defaults, CORS, encryption and Drizzle 0.45.2 retained. No schema or dependency changes. Root legacy data store and accepted packages/server/data store preserved, never merged or deleted. Tests do not use either master key. Source token/ciphertext-pattern scan CLEAN; final stage/extract scans belong to ZIP_VERIFICATION_FINAL.txt.
+Six accepted moderate development-inclusive findings remain documented in DEPENDENCY_SECURITY_V13.md; runtime audit zero. No claim of production/public hosting, Safari, physical-device or universal provider entitlement.
+V16 source checkpoint and accepted reports preserved. V16 ZIP was not present in the workspace at this pass's start; no old user package was deleted by the agent.
+
+FINAL ACCEPTANCE BOUNDARY
+The master archive is not accepted as FINAL until the adjacent external ZIP_VERIFICATION_FINAL.txt proves npm ci + npm run verify + runtime audit from an entirely fresh extraction WITHOUT a manual prestart. That receipt records actual hash, size, entries and automatic cleanup. The ZIP must remain unchanged afterward.
+
+FULL SOURCE VERIFICATION OUTPUT
+
+> ntk-api-tester@1.0.0 verify
+> npm run typecheck:all && npm run build:all && npm run test:shared && npm run test:unit && npm run test:integration && npm run test:migration && npm run test:responsive && npm run test:onboarding
+
+
+> ntk-api-tester@1.0.0 typecheck:all
+> npm run typecheck:shared && npm run typecheck:db && npm run typecheck:server && npm run typecheck:client
+
+
+> ntk-api-tester@1.0.0 typecheck:shared
+> npx tsc --noEmit -p packages/shared/tsconfig.json
+
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because --allow-scripts was passed on the command line
+
+> ntk-api-tester@1.0.0 typecheck:db
+> npx tsc --noEmit -p packages/db/tsconfig.json
+
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because --allow-scripts was passed on the command line
+
+> ntk-api-tester@1.0.0 typecheck:server
+> npx tsc --noEmit -p packages/server/tsconfig.json
+
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because --allow-scripts was passed on the command line
+
+> ntk-api-tester@1.0.0 typecheck:client
+> npx tsc --noEmit -p packages/client/tsconfig.json
+
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because --allow-scripts was passed on the command line
+
+> ntk-api-tester@1.0.0 build:all
+> npm run build -w packages/client && npm run build:server
+
+
+> @ntk/client@1.0.0 build
+> tsc -b && vite build
+
+vite v6.4.3 building for production...
+transforming...
+✓ 2224 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.84 kB │ gzip:   0.45 kB
+dist/assets/index-CErC-w4O.css   32.01 kB │ gzip:   5.57 kB
+dist/assets/index-BkiT13XS.js   760.21 kB │ gzip: 214.69 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 52.61s
+
+> ntk-api-tester@1.0.0 build:server
+> npm run build -w packages/server
+
+
+> @ntk/server@1.0.0 build
+> tsc
+
+
+> ntk-api-tester@1.0.0 test:shared
+> cd packages/shared && npx vitest run --config vitest.config.ts --reporter=verbose
+
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because --allow-scripts was passed on the command line
+
+ RUN  v3.2.7 C:/Users/NTK/Projects/NTK Projects/NTK API Tester/packages/shared
+
+ ✓ src/__tests__/provider-onboarding.test.ts > canonical provider onboarding > covers every real and custom provider without unsafe URLs or fabricated universal free access 26ms
+ ✓ src/__tests__/provider-onboarding.test.ts > canonical provider onboarding > cloud setup is distinct from simple single-key onboarding 1ms
+ ✓ src/__tests__/provider-onboarding.test.ts > redacts Google and Hugging Face credential shapes without truncation leakage 3ms
+ ✓ src/__tests__/classification.test.ts > classifyPricing (production import) > classifies zero numeric pricing as free 3ms
+ ✓ src/__tests__/classification.test.ts > classifyPricing (production import) > classifies zero string pricing as free (OpenRouter format) 0ms
+ ✓ src/__tests__/classification.test.ts > classifyPricing (production import) > classifies positive numeric pricing as paid 0ms
+ ✓ src/__tests__/classification.test.ts > classifyPricing (production import) > classifies string per-token pricing as paid 0ms
+ ✓ src/__tests__/classification.test.ts > classifyPricing (production import) > classifies one-sided pricing as paid 0ms
+ ✓ src/__tests__/classification.test.ts > classifyPricing (production import) > returns unknown when pricing is absent 0ms
+ ✓ src/__tests__/classification.test.ts > classifyPricing (production import) > returns unknown for null/undefined pricing objects 0ms
+ ✓ src/__tests__/classification.test.ts > classifyPricing (production import) > detects :free and -free model ID suffixes 1ms
+ ✓ src/__tests__/classification.test.ts > classifyPricing (production import) > does not treat 'free' mid-ID as free 0ms
+ ✓ src/__tests__/classification.test.ts > classifyPricing (production import) > treats zero output with missing input as unknown 0ms
+ ✓ src/__tests__/classification.test.ts > normalizePricing (production import) > converts per-token string prices to per-million 1ms
+ ✓ src/__tests__/classification.test.ts > normalizePricing (production import) > converts per-token numeric prices to per-million 0ms
+ ✓ src/__tests__/classification.test.ts > normalizePricing (production import) > returns null for unknown pricing units (never infers unit from magnitude) 1ms
+ ✓ src/__tests__/classification.test.ts > normalizePricing (production import) > handles missing and partial pricing 2ms
+ ✓ src/__tests__/classification.test.ts > normalizePricing (production import) > handles NaN/empty-string values as null 0ms
+ ✓ src/__tests__/classification.test.ts > calculateCost (shared deterministic cost function) > computes (inputPrice * inputTokens + outputPrice * outputTokens) / 1e6 0ms
+ ✓ src/__tests__/classification.test.ts > calculateCost (shared deterministic cost function) > returns null when pricing is unknown 0ms
+ ✓ src/__tests__/classification.test.ts > calculateCost (shared deterministic cost function) > treats null token counts as zero contribution 0ms
+ ✓ src/__tests__/classification.test.ts > calculateCost (shared deterministic cost function) > free models cost exactly 0 0ms
+ ✓ src/__tests__/classification.test.ts > errorToStatus (production import) > maps provider error codes to API key statuses 1ms
+ ✓ src/__tests__/classification.test.ts > sanitizeProviderErrorDetail (production import) > redacts secret-looking values 2ms
+
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+   Start at  02:38:29
+   Duration  2.12s (transform 416ms, setup 0ms, collect 764ms, tests 50ms, environment 1ms, prepare 1.81s)
+
+
+> ntk-api-tester@1.0.0 test:unit
+> cd packages/server && npx vitest run --config vitest.config.ts --reporter=verbose
+
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because --allow-scripts was passed on the command line
+
+ RUN  v3.2.7 C:/Users/NTK/Projects/NTK Projects/NTK API Tester/packages/server
+
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > free models > classifies numeric zero pricing as free 3ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > free models > classifies string zero pricing as free 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > free models > classifies OpenRouter prompt/completion string zeros as free 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > free models > classifies model ID ending with -free as free 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > free models > classifies model ID containing ":free" as free 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > free models > classifies model ID with :free suffix case-insensitively 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > paid models > classifies positive numeric pricing as paid 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > paid models > classifies string pricing > 0 as paid 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > paid models > classifies OpenRouter prompt/completion strings as paid 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > paid models > classifies models with only input price > 0 as paid 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > paid models > classifies models with only output price > 0 as paid 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > paid models > classifies large inputPrice as paid 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > unknown models > returns unknown when no pricing info 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > unknown models > returns unknown when pricing is null 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > unknown models > returns unknown when pricing is undefined 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > unknown models > returns unknown when one price is zero and other is null 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > unknown models > returns unknown when model has id but no pricing 0ms
+ ✓ src/__tests__/pricing.test.ts > classifyPricing() > unknown models > returns unknown for id with no free suffix and no pricing 0ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > OpenRouter source (per-token strings) > converts per-token string pricing to per-million 1ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > OpenRouter source (per-token strings) > converts small per-token string pricing to per-million 1ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > OpenRouter source (per-token strings) > handles partial pricing (only prompt) 1ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > Groq source (per-token numbers) > converts per-token number pricing to per-million 0ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > Groq source (per-token numbers) > converts small per-token number pricing to per-million 0ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > Groq source (per-token numbers) > handles partial pricing (only input) 0ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > OpenAI source (unknown unit) > returns null for unknown unit 0ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > no source provided (unknown unit) > returns null when no source is provided 0ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > null/missing pricing > returns null for missing pricing 0ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > null/missing pricing > returns null for null pricing 0ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > null/missing pricing > returns null for partial pricing (only input) 0ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > null/missing pricing > handles input/prompt alias 0ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > null/missing pricing > handles output/completion alias 0ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > edge cases > handles Infinity gracefully 0ms
+ ✓ src/__tests__/pricing.test.ts > normalizePricing() > edge cases > handles NaN gracefully 0ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > allowlists current key fields and excludes identifiers, labels, unknown fields and deprecated limits 6ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > rejects invalid key shapes and does not fabricate absent usage 1ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > uses one canonical key read for auth/quota/key-data, with no deprecated request budget 3ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > keeps the documented daily counter separate from monetary monthly cadence 4ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > does not substitute a plan limit for invalid or absent daily counters 1ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > classifies complete per-token prices independently of tier/ID, with text output and deduplication 3ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > permits same-model provider failover under zero-price constraints without a model fallback list 3ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > preserves absent provider response cost/model as unknown 1ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > sanitizes provider authentication and generation error bodies through the common layer 3ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > retains current generic 429 headers without inventing success headers 1ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > prioritizes the entire immediate 429 window and independently retains daily data 2ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > does not fill absent/invalid immediate fields with a daily counter: {} 1ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > does not fill absent/invalid immediate fields with a daily counter: {"retry-after":"15"} 1ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > does not fill absent/invalid immediate fields with a daily counter: {"x-ratelimit-limit":"-1","x-ratelimit-remaining":"0oops","x-ratelimit-reset":"invalid","retry-after":"1.5"} 1ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > does not fabricate a reset from a relative/ambiguous reset header or Retry-After 1ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > clears old response diagnostics when a reused adapter encounters a network failure 1ms
+ ✓ src/__tests__/openrouter-live-contract.test.ts > OpenRouter current official contract > classifies positive per-request charges as paid even with zero token prices 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > custom-provider protocol safety > does NOT instantiate an OpenAI-compatible adapter merely because a base URL exists 6ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > custom-provider protocol safety > reports the clear 'protocol is not implemented' reason even with no base URL 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > catalog_only providers cannot receive credentials through a generic adapter > cloudflare is gated 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > catalog_only providers cannot receive credentials through a generic adapter > replicate is gated 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > catalog_only providers cannot receive credentials through a generic adapter > custom-provider is gated 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > requires_configuration providers only run with a real implementation > aws-bedrock and google-vertex are gated (no adapter implementation exists) 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > requires_configuration providers only run with a real implementation > azure-openai (implemented, OpenAI-compatible) runs with a validated deployment URL 2ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > requires_configuration providers only run with a real implementation > azure-openai without a deployment URL fails loudly instead of guessing an endpoint 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > isOpenAICompatible === false never falls through to the OpenAI adapter > cohere (requires_configuration, not OpenAI-compatible) is gated even with a base URL 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > isOpenAICompatible === false never falls through to the OpenAI adapter > alibaba (requires_configuration, not OpenAI-compatible) is gated 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > fixed-provider baseUrl override is rejected at the credential endpoint > an openai key with a malicious stored baseUrl still targets the canonical endpoint 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > fixed-provider baseUrl override is rejected at the credential endpoint > an anthropic key with a stored /v1-bearing baseUrl still targets the bare origin 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > fixed-provider baseUrl override is rejected at the credential endpoint > groq, openrouter, opencode-zen overrides are equally neutralized 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > unverified_openai_compatible gating > an OpenAI-compatible unverified provider still runs (experimental, UI labels UNVERIFIED) 0ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > custom-openai URL validation through the factory > accepts a valid https endpoint 0ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > custom-openai URL validation through the factory > accepts an explicit loopback http endpoint 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > custom-openai URL validation through the factory > rejects a remote http endpoint 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > custom-openai URL validation through the factory > rejects javascript:, file:, data: schemes 1ms
+ ✓ src/__tests__/adapter-factory-security.test.ts > custom-openai URL validation through the factory > requires a base URL 1ms
+ ✓ src/__tests__/anthropic-models-contract.test.ts > AnthropicAdapter.listModels — current Models API contract > normalizes a single page of models 8ms
+ ✓ src/__tests__/anthropic-models-contract.test.ts > AnthropicAdapter.listModels — current Models API contract > follows has_more/last_id pagination across multiple pages 4ms
+ ✓ src/__tests__/anthropic-models-contract.test.ts > AnthropicAdapter.listModels — current Models API contract > stops when has_more is false on the first page 1ms
+ ✓ src/__tests__/anthropic-models-contract.test.ts > AnthropicAdapter.listModels — current Models API contract > guards against a stuck cursor (has_more true but last_id not advancing) 1ms
+ ✓ src/__tests__/anthropic-models-contract.test.ts > AnthropicAdapter.listModels — current Models API contract > normalizes structured capability entries from capabilities.<feature>.supported 1ms
+ ✓ src/__tests__/anthropic-models-contract.test.ts > AnthropicAdapter.listModels — current Models API contract > returns null for unknown/absent capability fields (never infers from names) 1ms
+ ✓ src/__tests__/anthropic-models-contract.test.ts > AnthropicAdapter.listModels — current Models API contract > treats null max_input_tokens/max_tokens as null (not zero) 1ms
+ ✓ src/__tests__/anthropic-models-contract.test.ts > AnthropicAdapter.listModels — current Models API contract > sanitizes HTTP error bodies (no full raw provider response) 4ms
+ ✓ src/__tests__/error-sanitization.test.ts > sanitizeProviderErrorDetail (shared production sanitizer) > extracts error.message from a JSON provider body 5ms
+ ✓ src/__tests__/error-sanitization.test.ts > sanitizeProviderErrorDetail (shared production sanitizer) > redacts OpenAI-style secret keys 1ms
+ ✓ src/__tests__/error-sanitization.test.ts > sanitizeProviderErrorDetail (shared production sanitizer) > redacts Bearer tokens and Authorization headers 1ms
+ ✓ src/__tests__/error-sanitization.test.ts > sanitizeProviderErrorDetail (shared production sanitizer) > redacts api_key style assignments 1ms
+ ✓ src/__tests__/error-sanitization.test.ts > sanitizeProviderErrorDetail (shared production sanitizer) > redacts long hex blobs 1ms
+ ✓ src/__tests__/error-sanitization.test.ts > sanitizeProviderErrorDetail (shared production sanitizer) > truncates very long bodies to a bounded length 1ms
+ ✓ src/__tests__/error-sanitization.test.ts > sanitizeProviderErrorDetail (shared production sanitizer) > collapses multi-line bodies to the first meaningful line 1ms
+ ✓ src/__tests__/error-sanitization.test.ts > sanitizeProviderErrorDetail (shared production sanitizer) > handles non-JSON plaintext errors 0ms
+ ✓ src/__tests__/error-sanitization.test.ts > sanitizeProviderErrorDetail (shared production sanitizer) > returns empty string for null/undefined 1ms
+ ✓ src/__tests__/error-sanitization.test.ts > providerHttpErrorMessage > produces a bounded message with status reason and sanitized detail 1ms
+ ✓ src/__tests__/error-sanitization.test.ts > providerHttpErrorMessage > omits the detail entirely when the body is empty 0ms
+ ✓ src/__tests__/error-sanitization.test.ts > providerHttpErrorMessage > handles non-mapped statuses 0ms
+ ✓ src/__tests__/error-sanitization.test.ts > Adapters never surface raw provider bodies or secrets > OpenAICompatibleAdapter.testAuthentication sanitizes the error 2ms
+ ✓ src/__tests__/error-sanitization.test.ts > Adapters never surface raw provider bodies or secrets > OpenAICompatibleAdapter.testModel sanitizes the error 1ms
+ ✓ src/__tests__/error-sanitization.test.ts > Adapters never surface raw provider bodies or secrets > AnthropicAdapter sanitizes auth, listModels and testModel errors 2ms
+ ✓ src/__tests__/error-sanitization.test.ts > Adapters never surface raw provider bodies or secrets > OpenCodeZenAdapter sanitizes auth, listModels and testModel errors 2ms
+ ✓ src/__tests__/error-sanitization.test.ts > Adapters never surface raw provider bodies or secrets > raw HTML bodies are collapsed to a single short line 1ms
+stderr | src/__tests__/endpoint-policy.test.ts > resolveProviderBaseUrl — fixed-endpoint credential protection > honors the override only under the explicit developer flag
+[NTK] NTK_ALLOW_BASEURL_OVERRIDE is enabled: the openai credential WILL be sent to https://localhost-mock:9999/v1 instead of https://api.openai.com/v1
+
+ ✓ src/__tests__/endpoint-policy.test.ts > validateCustomEndpointUrl > accepts a valid https URL 4ms
+ ✓ src/__tests__/endpoint-policy.test.ts > validateCustomEndpointUrl > accepts explicit loopback http development endpoints 1ms
+ ✓ src/__tests__/endpoint-policy.test.ts > validateCustomEndpointUrl > rejects http for remote hosts 1ms
+ ✓ src/__tests__/endpoint-policy.test.ts > validateCustomEndpointUrl > rejects javascript: scheme 0ms
+ ✓ src/__tests__/endpoint-policy.test.ts > validateCustomEndpointUrl > rejects file: scheme 0ms
+ ✓ src/__tests__/endpoint-policy.test.ts > validateCustomEndpointUrl > rejects data: scheme 0ms
+ ✓ src/__tests__/endpoint-policy.test.ts > validateCustomEndpointUrl > rejects ftp/ws schemes 1ms
+ ✓ src/__tests__/endpoint-policy.test.ts > validateCustomEndpointUrl > rejects malformed URLs 1ms
+ ✓ src/__tests__/endpoint-policy.test.ts > resolveProviderBaseUrl — fixed-endpoint credential protection > ignores a malicious baseUrl override for a fixed-endpoint provider 1ms
+ ✓ src/__tests__/endpoint-policy.test.ts > resolveProviderBaseUrl — fixed-endpoint credential protection > ignores an override even when it points at a plausible host 1ms
+ ✓ src/__tests__/endpoint-policy.test.ts > resolveProviderBaseUrl — fixed-endpoint credential protection > protects every fixed-endpoint provider 1ms
+ ✓ src/__tests__/endpoint-policy.test.ts > resolveProviderBaseUrl — fixed-endpoint credential protection > honors the override only under the explicit developer flag 2ms
+ ✓ src/__tests__/endpoint-policy.test.ts > resolveProviderBaseUrl — custom-openai user endpoints > requires a base URL for custom-openai 2ms
+ ✓ src/__tests__/endpoint-policy.test.ts > resolveProviderBaseUrl — custom-openai user endpoints > accepts a valid https custom endpoint 0ms
+ ✓ src/__tests__/endpoint-policy.test.ts > resolveProviderBaseUrl — custom-openai user endpoints > accepts an explicit loopback http endpoint 0ms
+ ✓ src/__tests__/endpoint-policy.test.ts > resolveProviderBaseUrl — custom-openai user endpoints > rejects a remote http custom endpoint 1ms
+ ✓ src/__tests__/endpoint-policy.test.ts > resolveProviderBaseUrl — custom-openai user endpoints > rejects dangerous schemes for custom-openai 1ms
+ ✓ src/__tests__/endpoint-policy.test.ts > resolveProviderBaseUrl — custom-openai user endpoints > only custom-openai and azure-openai accept a user base URL 0ms
+ ✓ src/__tests__/endpoint-policy.test.ts > PROVIDER_REGISTRY consistency (truthful metadata) > every provider marked unverified_openai_compatible is actually OpenAI-compatible 1ms
+ ✓ src/__tests__/endpoint-policy.test.ts > PROVIDER_REGISTRY consistency (truthful metadata) > cohere and alibaba are no longer misclassified as unverified OpenAI-compatible 1ms
+ ✓ src/__tests__/endpoint-policy.test.ts > PROVIDER_REGISTRY consistency (truthful metadata) > every native/verified executable provider is enabled and either native or OpenAI-compatible 0ms
+ ✓ src/__tests__/groq-quota.test.ts > GroqAdapter rate-limit header parsing > getQuota() with Groq rate-limit headers > parses x-ratelimit-remaining-requests 4ms
+ ✓ src/__tests__/groq-quota.test.ts > GroqAdapter rate-limit header parsing > getQuota() with Groq rate-limit headers > parses x-ratelimit-remaining-tokens 1ms
+ ✓ src/__tests__/groq-quota.test.ts > GroqAdapter rate-limit header parsing > getQuota() with Groq rate-limit headers > parses retry-after header 0ms
+ ✓ src/__tests__/groq-quota.test.ts > GroqAdapter rate-limit header parsing > getQuota() with Groq rate-limit headers > parses x-ratelimit-reset-requests header 3ms
+ ✓ src/__tests__/groq-quota.test.ts > GroqAdapter rate-limit header parsing > getQuota() with Groq rate-limit headers > parses x-ratelimit-reset-tokens header 1ms
+ ✓ src/__tests__/groq-quota.test.ts > GroqAdapter rate-limit header parsing > getQuota() with Groq rate-limit headers > returns null when no rate-limit headers present 0ms
+ ✓ src/__tests__/groq-quota.test.ts > GroqAdapter rate-limit header parsing > getQuota() with Groq rate-limit headers > parses all Groq headers together 1ms
+ ✓ src/__tests__/groq-quota.test.ts > GroqAdapter rate-limit header parsing > getQuota() with Groq rate-limit headers > returns null for non-numeric rate-limit values 0ms
+ ✓ src/__tests__/groq-quota.test.ts > GroqAdapter rate-limit header parsing > getQuota() with Groq rate-limit headers > parses mixed headers - only requests available 1ms
+ ✓ src/__tests__/groq-quota.test.ts > GroqAdapter rate-limit header parsing > getQuota() with Groq rate-limit headers > handles reset header without 's' suffix 1ms
+ ✓ src/__tests__/groq-quota.test.ts > GroqAdapter rate-limit header parsing > getQuota() with Groq rate-limit headers > returns null for unparseable reset header 0ms
+ ✓ src/__tests__/anthropic-url-contract.test.ts > Anthropic exact production URLs (factory path) > authentication requests exactly https://api.anthropic.com/v1/models 7ms
+ ✓ src/__tests__/anthropic-url-contract.test.ts > Anthropic exact production URLs (factory path) > model discovery requests https://api.anthropic.com/v1/models?limit=100 2ms
+ ✓ src/__tests__/anthropic-url-contract.test.ts > Anthropic exact production URLs (factory path) > generation requests exactly https://api.anthropic.com/v1/messages 1ms
+ ✓ src/__tests__/anthropic-url-contract.test.ts > Anthropic exact production URLs (factory path) > no factory-produced URL anywhere contains /v1/v1 1ms
+ ✓ src/__tests__/anthropic-url-contract.test.ts > normalizeAnthropicBaseUrl — accidental /v1 in user-supplied bases > strips a trailing /v1 1ms
+ ✓ src/__tests__/anthropic-url-contract.test.ts > normalizeAnthropicBaseUrl — accidental /v1 in user-supplied bases > strips repeated trailing slashes before /v1 0ms
+ ✓ src/__tests__/anthropic-url-contract.test.ts > normalizeAnthropicBaseUrl — accidental /v1 in user-supplied bases > keeps a bare origin unchanged 1ms
+ ✓ src/__tests__/anthropic-url-contract.test.ts > normalizeAnthropicBaseUrl — accidental /v1 in user-supplied bases > is case-insensitive for the /v1 suffix 1ms
+ ✓ src/__tests__/anthropic-url-contract.test.ts > normalizeAnthropicBaseUrl — accidental /v1 in user-supplied bases > normalization applies through the adapter constructor 1ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > qwen3.8-flash is NOT free: Messages protocol, $0.15/$0.47 per 1M 3ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > mimo-v2.6-flash-free exists: Chat Completions, free 1ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > documented free model big-pickle is classified free 0ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > documented free model mimo-v2.5-free is classified free 0ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > documented free model ling-3.0-flash-fin-free is classified free 0ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > documented free model nemotron-3-ultra-free is classified free 1ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > documented free model nemotron-3.5-lightning-free is classified free 0ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > documented free model muse-spark-1.3-contributor-free is classified free 0ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > documented free model jev-1.13-free is classified free 0ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > jev-1.13 is a SystemOne model with paid input pricing 1ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > Gemini models use the Google-style endpoint protocol (not Messages) 1ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > every verified record carries verification metadata 6ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > unknown models normalize to unknown protocol and are never guessed free 0ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > grok-4.7 is present with documented pricing 0ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen verified metadata (opencode.ai/docs/zen) > generic Test Model cannot drive systemone or google protocols 2ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen adapter generic Test Model guard > systemone and google models explain that generic testing is unsupported 116ms
+ ✓ src/__tests__/zen-metadata.test.ts > Zen adapter generic Test Model guard > models with unverified protocol are rejected rather than guessed 1ms
+ ✓ src/__tests__/generation-model-selection.test.ts > selectGenerationTokenModel > prefers a free + generically testable model 3ms
+ ✓ src/__tests__/generation-model-selection.test.ts > selectGenerationTokenModel > falls back to the cheapest paid testable model 0ms
+ ✓ src/__tests__/generation-model-selection.test.ts > selectGenerationTokenModel > sorts unknown-priced paid models after priced ones 0ms
+ ✓ src/__tests__/generation-model-selection.test.ts > selectGenerationTokenModel > never picks a Zen systemone model 0ms
+ ✓ src/__tests__/generation-model-selection.test.ts > selectGenerationTokenModel > never picks a Zen google-protocol model 0ms
+ ✓ src/__tests__/generation-model-selection.test.ts > selectGenerationTokenModel > never picks an unknown-protocol model 0ms
+ ✓ src/__tests__/generation-model-selection.test.ts > selectGenerationTokenModel > returns null (SKIP) when ALL models use untestable protocols 0ms
+ ✓ src/__tests__/generation-model-selection.test.ts > selectGenerationTokenModel > returns null for an empty list 0ms
+ ✓ src/__tests__/generation-model-selection.test.ts > selectGenerationTokenModel > null-protocol models are never selected 0ms
+ ✓ src/__tests__/generation-model-selection.test.ts > selectGenerationTokenModel > keeps responses/messages/chat_completions testable 1ms
+ ✓ src/__tests__/generation-model-selection.test.ts > selectGenerationTokenModel > preserves pricing metadata for cost calculation 0ms
+ ✓ src/__tests__/gemini-native.test.ts > Gemini native contract (provider HTTP mocked) > uses native models and exactly one header authentication mechanism; reuses authenticated discovery 9ms
+ ✓ src/__tests__/gemini-native.test.ts > Gemini native contract (provider HTTP mocked) > paginates, deduplicates and does not manufacture prices or text for embedding/audio models 3ms
+ ✓ src/__tests__/gemini-native.test.ts > Gemini native contract (provider HTTP mocked) > rejects malformed successful catalogs 1ms
+ ✓ src/__tests__/gemini-native.test.ts > Gemini native contract (provider HTTP mocked) > bounds repeated pagination without returning partial success 3ms
+ ✓ src/__tests__/gemini-native.test.ts > Gemini native contract (provider HTTP mocked) > sanitizes 401 errors and omits raw provider identifiers 1ms
+ ✓ src/__tests__/gemini-native.test.ts > Gemini native contract (provider HTTP mocked) > sanitizes 403 errors and omits raw provider identifiers 1ms
+ ✓ src/__tests__/gemini-native.test.ts > Gemini native contract (provider HTTP mocked) > sanitizes 403 errors and omits raw provider identifiers 1ms
+ ✓ src/__tests__/gemini-native.test.ts > Gemini native contract (provider HTTP mocked) > sanitizes 429 errors and omits raw provider identifiers 1ms
+ ✓ src/__tests__/gemini-native.test.ts > Gemini native contract (provider HTTP mocked) > sanitizes 404 errors and omits raw provider identifiers 1ms
+ ✓ src/__tests__/gemini-native.test.ts > Gemini native contract (provider HTTP mocked) > makes no generation if zero paid cost is not established 1ms
+ ✓ src/__tests__/gemini-native.test.ts > Gemini native contract (provider HTTP mocked) > normalizes native text and observed tokens while omitting thought content 1ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > free_only > returns the first free model when available 3ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > free_only > returns null when no free models exist 0ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > free_only > returns null for an empty list 0ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > free_only > returns the first free model when several exist 0ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > paid_only > returns the first paid model when available 0ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > paid_only > returns null when no paid models exist 0ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > paid_only > ignores unknown-pricing models 0ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > explicit > returns the specified model 0ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > explicit > returns null when the model is not in the list 0ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > explicit > returns null when no explicit id is provided 0ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > provider_default > returns the first model regardless of pricing 0ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > provider_default > returns the first model for an unrecognized strategy value 0ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > provider_default > returns null for an empty list 0ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > output shape > normalizes null classification to unknown and preserves pricing 1ms
+ ✓ src/__tests__/model-selection.test.ts > selectModelByStrategy (production Compare selection logic) > output shape > carries per-million pricing through for cost calculation 0ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > classifyPricing with prompt/completion strings > classifies free models (prompt=0, completion=0) 3ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > classifyPricing with prompt/completion strings > classifies paid models with small prompt price 0ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > classifyPricing with prompt/completion strings > classifies paid models with larger prompt price 0ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > classifyPricing with prompt/completion strings > classifies models with only prompt as paid 0ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > classifyPricing with prompt/completion strings > classifies models with only completion (non-zero) as paid 0ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > classifyPricing with prompt/completion strings > returns unknown when prompt is missing and completion is 0 0ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > normalizePricing with prompt/completion strings > converts per-token string prices to per-million 1ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > normalizePricing with prompt/completion strings > converts per-token string prices to per-million (larger values) 0ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > normalizePricing with prompt/completion strings > handles typical OpenRouter free-tier pricing 1ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > normalizePricing with prompt/completion strings > handles mixed: prompt present, completion missing 1ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > OpenRouter free-tier model ID detection > detects :free in OpenRouter model IDs 0ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > OpenRouter free-tier model ID detection > detects -free suffix in model IDs 0ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > OpenRouter free-tier model ID detection > does not classify 'free' in middle of ID as free without suffix 0ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > OpenRouter edge cases > handles empty string pricing values 0ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > OpenRouter edge cases > classifies negative pricing as unknown (not > 0) 0ms
+ ✓ src/__tests__/openrouter-normalizer.test.ts > OpenRouter pricing format > OpenRouter edge cases > handles very small per-token prices (< 0.1 threshold) 0ms
+ ✓ src/__tests__/groq-live-contract.test.ts > Groq V12 live regression contracts > uses published per-million pricing without claiming free-plan access 10ms
+ ✓ src/__tests__/groq-live-contract.test.ts > Groq V12 live regression contracts > keeps speech and moderation out of safe generic selection without adding models 3ms
+ ✓ src/__tests__/groq-live-contract.test.ts > Groq V12 live regression contracts > uses canonical chat, a bounded completion cap, and no tools or reasoning traces 2ms
+ ✓ src/__tests__/groq-live-contract.test.ts > Groq V12 live regression contracts > parses separate decimal reset windows and refuses malformed reset timestamps 2ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > authentication errors > classifies 401 as auth_failed 3ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > authentication errors > classifies 403 as auth_failed 1ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > authentication errors > classifies error message containing 401 as auth_failed 0ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > authentication errors > classifies error message containing 403 as auth_failed 1ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > rate limit errors > classifies 429 as rate_limited 1ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > rate limit errors > classifies error message containing 429 as rate_limited 0ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > provider down errors > classifies 529 as provider_down 0ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > provider down errors > classifies error message containing 529 as provider_down 0ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > unknown errors > classifies generic error as unknown 0ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > unknown errors > classifies non-Error values as unknown 0ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > unknown errors > classifies number errors as unknown 0ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > unknown errors > classifies null as unknown 0ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > error message preservation > preserves original error message 0ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > error message preservation > preserves string error message 0ms
+ ✓ src/__tests__/anthropic-adapter.test.ts > AnthropicAdapter.normalizeError() > AnthropicAdapter providerId > has correct providerId 0ms
+ ✓ src/__tests__/adapter-factory.test.ts > createAdapter() routing > creates AnthropicAdapter for anthropic provider 4ms
+ ✓ src/__tests__/adapter-factory.test.ts > createAdapter() routing > creates GroqAdapter for groq provider 1ms
+ ✓ src/__tests__/adapter-factory.test.ts > createAdapter() routing > creates OpenCodeZenAdapter for opencode-zen provider 1ms
+ ✓ src/__tests__/adapter-factory.test.ts > createAdapter() routing > creates OpenAICompatibleAdapter for openai provider 1ms
+ ✓ src/__tests__/adapter-factory.test.ts > createAdapter() routing > creates OpenAICompatibleAdapter for openrouter provider 1ms
+ ✓ src/__tests__/adapter-factory.test.ts > createAdapter() routing > creates OpenAICompatibleAdapter for xai provider 1ms
+ ✓ src/__tests__/adapter-factory.test.ts > createAdapter() routing > creates OpenAICompatibleAdapter for deepseek provider 0ms
+ ✓ src/__tests__/adapter-factory.test.ts > createAdapter() routing > creates OpenAICompatibleAdapter for cerebras provider 0ms
+ ✓ src/__tests__/adapter-factory.test.ts > createAdapter() routing > creates OpenAICompatibleAdapter for mistral provider 0ms
+ ✓ src/__tests__/adapter-factory.test.ts > createAdapter() routing > uses custom baseUrl when provided 1ms
+ ✓ src/__tests__/adapter-factory.test.ts > createAdapter() routing > throws when API key not found 2ms
+ ✓ src/__tests__/adapter-factory.test.ts > createAdapter() routing > decrypts the API key from the database 1ms
+ ✓ src/__tests__/adapter-factory.test.ts > createAdapter() routing > throws for provider not in registry 1ms
+
+ Test Files  16 passed (16)
+      Tests  237 passed (237)
+   Start at  02:38:37
+   Duration  6.57s (transform 1.39s, setup 692ms, collect 4.30s, tests 444ms, environment 7ms, prepare 5.08s)
+
+
+> ntk-api-tester@1.0.0 test:integration
+> cd packages/server && npx vitest run --config vitest.integration.config.ts --reporter=verbose
+
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because --allow-scripts was passed on the command line
+
+ RUN  v3.2.7 C:/Users/NTK/Projects/NTK Projects/NTK API Tester/packages/server
+
+stdout | src/__tests__/integration/persistence.test.ts
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > API key lifecycle > 1. creates an API key through the real route and never leaks the encrypted key 452ms
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > API key lifecycle > 2. lightweight API-key test persists models but never generates 51ms
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > API key lifecycle > 3. full API-key test runs a generation and persists observed usage and history 45ms
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > API key lifecycle > 4. a successful canonical test marks the key operational 30ms
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > API key lifecycle > 5. discovered models persist in SQLite with pricing classifications 31ms
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > API key lifecycle > 6. quota snapshot persists 28ms
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > API key lifecycle > 7. API test history persists (auth entries) 25ms
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > API key lifecycle > 8. observed usage persists after generation (full mode) 27ms
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > API key lifecycle > 9. estimated cost persists when pricing is known (and is null when unknown) 57ms
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > API key lifecycle > 10. repeated API-key testing creates no duplicate models 62ms
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > API key lifecycle > 13. Test All lightweight explicitly does NOT invoke generation 52ms
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > API key lifecycle > 14. PATCH updates key metadata through the real route 24ms
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > Test Model endpoint > 11. POST /api/models/key/:keyId/test/:modelId persists usage and history 42ms
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > Model inventory transaction safety > V12: Full Test persists quota returned only by generation with separate windows 39ms
+stderr | src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > Model inventory transaction safety > a failed model inventory persistence rolls back instead of destroying the inventory
+Model inventory persistence failed: Provider request failed
+
+ ✓ src/__tests__/integration/persistence.test.ts > REAL SQLite persistence (Express + Drizzle + production migration, no @ntk/db mock) > Model inventory transaction safety > a failed model inventory persistence rolls back instead of destroying the inventory 59ms
+stdout | src/__tests__/integration/security.test.ts
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+ ✓ src/__tests__/integration/security.test.ts > CORS allowlist (production createApp) > A. unapproved browser origin does NOT receive CORS permission 53ms
+ ✓ src/__tests__/integration/security.test.ts > CORS allowlist (production createApp) > A. a malicious localhost-like origin is not approved 12ms
+ ✓ src/__tests__/integration/security.test.ts > CORS allowlist (production createApp) > B. http://localhost:5173 is allowed 14ms
+ ✓ src/__tests__/integration/security.test.ts > CORS allowlist (production createApp) > B. http://127.0.0.1:5173 is allowed 11ms
+ ✓ src/__tests__/integration/security.test.ts > CORS allowlist (production createApp) > B. vite preview origins (4173) are allowed 25ms
+ ✓ src/__tests__/integration/security.test.ts > CORS allowlist (production createApp) > same-origin/non-browser requests (no Origin header) work 11ms
+ ✓ src/__tests__/integration/security.test.ts > CORS allowlist (production createApp) > OPTIONS preflight from an unapproved origin is rejected 11ms
+ ✓ src/__tests__/integration/security.test.ts > CORS allowlist (production createApp) > OPTIONS preflight from an allowed origin succeeds 11ms
+ ✓ src/__tests__/integration/security.test.ts > API key routes — baseUrl credential-redirection gate > C. storing a malicious baseUrl on an OpenAI (fixed endpoint) key is rejected 400 36ms
+ ✓ src/__tests__/integration/security.test.ts > API key routes — baseUrl credential-redirection gate > C. PATCH cannot inject a baseUrl onto an existing fixed-provider key 40ms
+ ✓ src/__tests__/integration/security.test.ts > API key routes — baseUrl credential-redirection gate > C. the same gate applies to anthropic, groq, google-gemini, openrouter, opencode-zen 47ms
+ ✓ src/__tests__/integration/security.test.ts > API key routes — baseUrl credential-redirection gate > D. custom-openai accepts a valid trusted HTTPS base URL 14ms
+ ✓ src/__tests__/integration/security.test.ts > API key routes — baseUrl credential-redirection gate > E. custom-openai allows an explicit loopback HTTP development URL 13ms
+ ✓ src/__tests__/integration/security.test.ts > API key routes — baseUrl credential-redirection gate > F. invalid schemes are rejected for custom-openai 46ms
+ ✓ src/__tests__/integration/security.test.ts > API key routes — baseUrl credential-redirection gate > F. remote HTTP is rejected for custom-openai 9ms
+ ✓ src/__tests__/integration/security.test.ts > API key routes — baseUrl credential-redirection gate > custom-openai without a baseUrl is rejected 10ms
+ ✓ src/__tests__/integration/security.test.ts > API key routes — baseUrl credential-redirection gate > a created key never exposes encryptedKey in any response 14ms
+ ✓ src/__tests__/integration/security.test.ts > support-level gating with the real adapter factory > G. custom-provider does NOT produce an OpenAICompatibleAdapter 178ms
+ ✓ src/__tests__/integration/security.test.ts > support-level gating with the real adapter factory > H. catalog_only providers (cloudflare, replicate) never receive a generic adapter 12ms
+ ✓ src/__tests__/integration/security.test.ts > support-level gating with the real adapter factory > C(real). a stored malicious baseUrl on an openai key cannot redirect the credential 10ms
+ ✓ src/__tests__/integration/security.test.ts > support-level gating with the real adapter factory > I(real). Anthropic adapter built by the real factory targets exactly one /v1 9ms
+ ✓ src/__tests__/integration/security.test.ts > J. full key test on Zen skips systemone/google/unknown models > marks chat SKIPPED and keeps the key operational when only untestable models exist 27ms
+ ✓ src/__tests__/integration/security.test.ts > J. full key test on Zen skips systemone/google/unknown models > picks a testable chat_completions model over a free systemone model 23ms
+ ✓ src/__tests__/integration/security.test.ts > provider registry served to the browser is consistent > every unverified_openai_compatible provider has isOpenAICompatible === true 13ms
+ ✓ src/__tests__/integration/security.test.ts > provider registry served to the browser is consistent > cohere and alibaba are truthfully classified 14ms
+ ✓ src/__tests__/integration/security.test.ts > provider registry served to the browser is consistent > registry still exposes the seven executable providers 1ms
+stdout | src/__tests__/integration/openrouter-persistence.test.ts
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+ ✓ src/__tests__/integration/openrouter-persistence.test.ts > OpenRouter production persistence separation > stores sanitized current-key data without creating observed usage; free tier still lists paid/unknown models 128ms
+ ✓ src/__tests__/integration/openrouter-persistence.test.ts > OpenRouter production persistence separation > one free generation creates one observation/history, a second snapshot, and promotes only that model 62ms
+ ✓ src/__tests__/integration/openrouter-persistence.test.ts > OpenRouter production persistence separation > does not overwrite differing provider cost with the independent zero-price estimate 51ms
+ ✓ src/__tests__/integration/openrouter-persistence.test.ts > OpenRouter production persistence separation > keeps an unknown-price estimate null in both the response and observed usage 51ms
+ ✓ src/__tests__/integration/openrouter-persistence.test.ts > OpenRouter production persistence separation > records a provider 429 without observed usage or false access promotion 45ms
+ ✓ src/__tests__/integration/openrouter-persistence.test.ts > OpenRouter production persistence separation > rejects paid or incomplete prices before any controlled generation request 52ms
+ ✓ src/__tests__/integration/openrouter-persistence.test.ts > OpenRouter production persistence separation > persists only sanitized 429 diagnostics and keeps the immediate window separate from the daily counter 42ms
+ ✓ src/__tests__/integration/openrouter-persistence.test.ts > OpenRouter production persistence separation > persists unknown immediate quota/reset for a headerless 429 without losing the daily allowance 38ms
+stdout | src/__tests__/integration/provider-validation.test.ts
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+ ✓ src/__tests__/integration/provider-validation.test.ts > consolidated provider validation > missing credentials are setup entries, not failures; no upstream HTTP 64ms
+ ✓ src/__tests__/integration/provider-validation.test.ts > consolidated provider validation > one invalid credential does not prevent validation of another provider 77ms
+ ✓ src/__tests__/integration/provider-validation.test.ts > consolidated provider validation > native Gemini persists real token limits, protocol and unknown pricing with no paid inference 39ms
+ ✓ src/__tests__/integration/provider-validation.test.ts > consolidated provider validation > one documented zero-price Zen request persists usage/history/access, and a later validation skips repeated generation 73ms
+ ✓ src/__tests__/integration/provider-validation.test.ts > consolidated provider validation > never retries OpenRouter generation even when free testing requested 29ms
+ ✓ src/__tests__/integration/provider-validation.test.ts > consolidated provider validation > does not erase a saved catalog or call it operational when discovery fails after authentication 42ms
+ ✓ src/__tests__/integration/provider-validation.test.ts > consolidated provider validation > rejects catalog-only setup without sending a credential and continues the matrix 30ms
+ ✓ src/__tests__/integration/provider-validation.test.ts > consolidated provider validation > classifies an upstream discovery outage separately from application persistence failure 24ms
+ ✓ src/__tests__/integration/provider-validation.test.ts > consolidated provider validation > rejects paid Zen models before HTTP in the shared model route 33ms
+stdout | src/__tests__/integration/compare-runtime.test.ts
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+ ✓ src/__tests__/integration/compare-runtime.test.ts > Compare route over real SQLite (production selection logic + persistence) > selects the intended model with free_only and persists usage + compare history 182ms
+ ✓ src/__tests__/integration/compare-runtime.test.ts > Compare route over real SQLite (production selection logic + persistence) > paid_only selects the paid model and calculates estimated cost from persisted pricing 43ms
+ ✓ src/__tests__/integration/compare-runtime.test.ts > Compare route over real SQLite (production selection logic + persistence) > explicit strategy selects the requested model 42ms
+ ✓ src/__tests__/integration/compare-runtime.test.ts > Compare route over real SQLite (production selection logic + persistence) > handles unknown pricing safely (estimated cost null, run still succeeds) 40ms
+ ✓ src/__tests__/integration/compare-runtime.test.ts > Compare route over real SQLite (production selection logic + persistence) > compares multiple keys and sorts successful results by response time 64ms
+ ✓ src/__tests__/integration/compare-runtime.test.ts > Compare route over real SQLite (production selection logic + persistence) > returns per-key error rows without persisting usage when the key is missing 12ms
+
+ Test Files  5 passed (5)
+      Tests  64 passed (64)
+   Start at  02:38:49
+   Duration  25.46s (transform 1.14s, setup 207ms, collect 18.61s, tests 2.98s, environment 2ms, prepare 1.36s)
+
+
+> ntk-api-tester@1.0.0 test:migration
+> cd packages/server && npx vitest run --config vitest.migration.config.ts --reporter=verbose
+
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because --allow-scripts was passed on the command line
+
+ RUN  v3.2.7 C:/Users/NTK/Projects/NTK Projects/NTK API Tester/packages/server
+
+stdout | src/__tests__/migration/fresh-db.test.ts
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/legacy-upgrade.test.ts
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/fail-loudly.test.ts
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > creates all required tables
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > adds pricing_classification to provider_models and backfills from legacy columns
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  Adding api_keys.unknown_model_count
+  Adding provider_models.pricing_classification
+  Adding provider_models.max_output_tokens
+  Adding provider_models.supports_audio_input
+  Adding provider_models.supports_audio_output
+  Adding provider_models.endpoint_protocol
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  Adding api_tests.input_tokens
+  Adding api_tests.output_tokens
+  Adding api_tests.total_tokens
+  Adding api_tests.estimated_cost
+  Adding api_tests.unknown_models
+  Adding usage_records.pricing_classification
+  Adding usage_records.source
+  Adding quota_snapshots.requests_limit
+  Adding quota_snapshots.tokens_remaining
+  Adding quota_snapshots.tokens_limit
+  Adding quota_snapshots.credits_remaining
+  Adding quota_snapshots.currency
+  Adding quota_snapshots.request_reset_at
+  Adding quota_snapshots.token_reset_at
+  Adding quota_snapshots.retry_after_seconds
+  Adding quota_snapshots.replenishment_mode
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > projects table has correct columns
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/fail-loudly.test.ts > Migration failure behavior (production migrateDatabase) > throws when the unique index cannot be created (no silent console.warn continuation)
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+
+stdout | src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > api_keys table has correct columns
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > provider_models table has correct columns
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > keeps pricing_classification tri-state (free/paid/unknown all storable)
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  Adding api_keys.unknown_model_count
+  Adding provider_models.pricing_classification
+  Adding provider_models.max_output_tokens
+  Adding provider_models.supports_audio_input
+  Adding provider_models.supports_audio_output
+  Adding provider_models.endpoint_protocol
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  Adding api_tests.input_tokens
+  Adding api_tests.output_tokens
+  Adding api_tests.total_tokens
+  Adding api_tests.estimated_cost
+  Adding api_tests.unknown_models
+  Adding usage_records.pricing_classification
+  Adding usage_records.source
+  Adding quota_snapshots.requests_limit
+  Adding quota_snapshots.tokens_remaining
+  Adding quota_snapshots.tokens_limit
+  Adding quota_snapshots.credits_remaining
+  Adding quota_snapshots.currency
+  Adding quota_snapshots.request_reset_at
+  Adding quota_snapshots.token_reset_at
+  Adding quota_snapshots.retry_after_seconds
+  Adding quota_snapshots.replenishment_mode
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/fail-loudly.test.ts > Migration failure behavior (production migrateDatabase) > creates the unique index on a database whose duplicates were already cleaned
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  Adding api_keys.unknown_model_count
+  Adding provider_models.pricing_classification
+  Adding provider_models.max_output_tokens
+  Adding provider_models.supports_audio_input
+  Adding provider_models.supports_audio_output
+  Adding provider_models.endpoint_protocol
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+ ✓ src/__tests__/migration/fail-loudly.test.ts > Migration failure behavior (production migrateDatabase) > throws when the unique index cannot be created (no silent console.warn continuation) 13ms
+ ✓ src/__tests__/migration/fail-loudly.test.ts > Migration failure behavior (production migrateDatabase) > creates the unique index on a database whose duplicates were already cleaned 11ms
+stdout | src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > api_tests table has correct columns
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > usage_records table has correct columns
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > adds access_classification and availability_source columns
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  Adding api_keys.unknown_model_count
+  Adding provider_models.pricing_classification
+  Adding provider_models.max_output_tokens
+  Adding provider_models.supports_audio_input
+  Adding provider_models.supports_audio_output
+  Adding provider_models.endpoint_protocol
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  Adding api_tests.input_tokens
+  Adding api_tests.output_tokens
+  Adding api_tests.total_tokens
+  Adding api_tests.estimated_cost
+  Adding api_tests.unknown_models
+  Adding usage_records.pricing_classification
+  Adding usage_records.source
+  Adding quota_snapshots.requests_limit
+  Adding quota_snapshots.tokens_remaining
+  Adding quota_snapshots.tokens_limit
+  Adding quota_snapshots.credits_remaining
+  Adding quota_snapshots.currency
+  Adding quota_snapshots.request_reset_at
+  Adding quota_snapshots.token_reset_at
+  Adding quota_snapshots.retry_after_seconds
+  Adding quota_snapshots.replenishment_mode
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > quota_snapshots table has correct columns
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > capability columns accept NULL (tri-state: true/false/null)
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  Adding api_keys.unknown_model_count
+  Adding provider_models.pricing_classification
+  Adding provider_models.max_output_tokens
+  Adding provider_models.supports_audio_input
+  Adding provider_models.supports_audio_output
+  Adding provider_models.endpoint_protocol
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  Adding api_tests.input_tokens
+  Adding api_tests.output_tokens
+  Adding api_tests.total_tokens
+  Adding api_tests.estimated_cost
+  Adding api_tests.unknown_models
+  Adding usage_records.pricing_classification
+  Adding usage_records.source
+  Adding quota_snapshots.requests_limit
+  Adding quota_snapshots.tokens_remaining
+  Adding quota_snapshots.tokens_limit
+  Adding quota_snapshots.credits_remaining
+  Adding quota_snapshots.currency
+  Adding quota_snapshots.request_reset_at
+  Adding quota_snapshots.token_reset_at
+  Adding quota_snapshots.retry_after_seconds
+  Adding quota_snapshots.replenishment_mode
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > app_settings table has correct columns
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > provider_key_data table has correct columns
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > adds endpoint_protocol and max_output_tokens columns
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  Adding api_keys.unknown_model_count
+  Adding provider_models.pricing_classification
+  Adding provider_models.max_output_tokens
+  Adding provider_models.supports_audio_input
+  Adding provider_models.supports_audio_output
+  Adding provider_models.endpoint_protocol
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  Adding api_tests.input_tokens
+  Adding api_tests.output_tokens
+  Adding api_tests.total_tokens
+  Adding api_tests.estimated_cost
+  Adding api_tests.unknown_models
+  Adding usage_records.pricing_classification
+  Adding usage_records.source
+  Adding quota_snapshots.requests_limit
+  Adding quota_snapshots.tokens_remaining
+  Adding quota_snapshots.tokens_limit
+  Adding quota_snapshots.credits_remaining
+  Adding quota_snapshots.currency
+  Adding quota_snapshots.request_reset_at
+  Adding quota_snapshots.token_reset_at
+  Adding quota_snapshots.retry_after_seconds
+  Adding quota_snapshots.replenishment_mode
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > unique index exists on provider_models(api_key_id, model_id)
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+ ✓ src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > adds pricing_classification to provider_models and backfills from legacy columns 24ms
+ ✓ src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > keeps pricing_classification tri-state (free/paid/unknown all storable) 18ms
+ ✓ src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > adds access_classification and availability_source columns 24ms
+ ✓ src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > capability columns accept NULL (tri-state: true/false/null) 18ms
+ ✓ src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > creates all required tables 16ms
+ ✓ src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > projects table has correct columns 9ms
+ ✓ src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > api_keys table has correct columns 9ms
+ ✓ src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > provider_models table has correct columns 8ms
+ ✓ src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > api_tests table has correct columns 10ms
+ ✓ src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > usage_records table has correct columns 12ms
+ ✓ src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > quota_snapshots table has correct columns 10ms
+ ✓ src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > app_settings table has correct columns 9ms
+ ✓ src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > provider_key_data table has correct columns 14ms
+ ✓ src/__tests__/migration/fresh-db.test.ts > Fresh database schema validation (production migration) > unique index exists on provider_models(api_key_id, model_id) 10ms
+stdout | src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > preserves all existing legacy records
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  Adding api_keys.unknown_model_count
+  Adding provider_models.pricing_classification
+  Adding provider_models.max_output_tokens
+  Adding provider_models.supports_audio_input
+  Adding provider_models.supports_audio_output
+  Adding provider_models.endpoint_protocol
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  Adding api_tests.input_tokens
+  Adding api_tests.output_tokens
+  Adding api_tests.total_tokens
+  Adding api_tests.estimated_cost
+  Adding api_tests.unknown_models
+  Adding usage_records.pricing_classification
+  Adding usage_records.source
+  Adding quota_snapshots.requests_limit
+  Adding quota_snapshots.tokens_remaining
+  Adding quota_snapshots.tokens_limit
+  Adding quota_snapshots.credits_remaining
+  Adding quota_snapshots.currency
+  Adding quota_snapshots.request_reset_at
+  Adding quota_snapshots.token_reset_at
+  Adding quota_snapshots.retry_after_seconds
+  Adding quota_snapshots.replenishment_mode
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > backfills usage_records.pricing_classification from legacy is_free
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  Adding api_keys.unknown_model_count
+  Adding provider_models.pricing_classification
+  Adding provider_models.max_output_tokens
+  Adding provider_models.supports_audio_input
+  Adding provider_models.supports_audio_output
+  Adding provider_models.endpoint_protocol
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  Adding api_tests.input_tokens
+  Adding api_tests.output_tokens
+  Adding api_tests.total_tokens
+  Adding api_tests.estimated_cost
+  Adding api_tests.unknown_models
+  Adding usage_records.pricing_classification
+  Adding usage_records.source
+  Adding quota_snapshots.requests_limit
+  Adding quota_snapshots.tokens_remaining
+  Adding quota_snapshots.tokens_limit
+  Adding quota_snapshots.credits_remaining
+  Adding quota_snapshots.currency
+  Adding quota_snapshots.request_reset_at
+  Adding quota_snapshots.token_reset_at
+  Adding quota_snapshots.retry_after_seconds
+  Adding quota_snapshots.replenishment_mode
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > adds api_tests token/cost columns and api_keys.unknown_model_count
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  Adding api_keys.unknown_model_count
+  Adding provider_models.pricing_classification
+  Adding provider_models.max_output_tokens
+  Adding provider_models.supports_audio_input
+  Adding provider_models.supports_audio_output
+  Adding provider_models.endpoint_protocol
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  Adding api_tests.input_tokens
+  Adding api_tests.output_tokens
+  Adding api_tests.total_tokens
+  Adding api_tests.estimated_cost
+  Adding api_tests.unknown_models
+  Adding usage_records.pricing_classification
+  Adding usage_records.source
+  Adding quota_snapshots.requests_limit
+  Adding quota_snapshots.tokens_remaining
+  Adding quota_snapshots.tokens_limit
+  Adding quota_snapshots.credits_remaining
+  Adding quota_snapshots.currency
+  Adding quota_snapshots.request_reset_at
+  Adding quota_snapshots.token_reset_at
+  Adding quota_snapshots.retry_after_seconds
+  Adding quota_snapshots.replenishment_mode
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > removes duplicate (api_key_id, model_id) rows, keeping the newest
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  Adding api_keys.unknown_model_count
+  Adding provider_models.pricing_classification
+  Adding provider_models.max_output_tokens
+  Adding provider_models.supports_audio_input
+  Adding provider_models.supports_audio_output
+  Adding provider_models.endpoint_protocol
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  Adding api_tests.input_tokens
+  Adding api_tests.output_tokens
+  Adding api_tests.total_tokens
+  Adding api_tests.estimated_cost
+  Adding api_tests.unknown_models
+  Adding usage_records.pricing_classification
+  Adding usage_records.source
+  Adding quota_snapshots.requests_limit
+  Adding quota_snapshots.tokens_remaining
+  Adding quota_snapshots.tokens_limit
+  Adding quota_snapshots.credits_remaining
+  Adding quota_snapshots.currency
+  Adding quota_snapshots.request_reset_at
+  Adding quota_snapshots.token_reset_at
+  Adding quota_snapshots.retry_after_seconds
+  Adding quota_snapshots.replenishment_mode
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+ ✓ src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > adds endpoint_protocol and max_output_tokens columns 24ms
+ ✓ src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > preserves all existing legacy records 29ms
+ ✓ src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > backfills usage_records.pricing_classification from legacy is_free 26ms
+ ✓ src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > adds api_tests token/cost columns and api_keys.unknown_model_count 28ms
+stdout | src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > creates the unique (api_key_id, model_id) index and enforces it
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  Adding api_keys.unknown_model_count
+  Adding provider_models.pricing_classification
+  Adding provider_models.max_output_tokens
+  Adding provider_models.supports_audio_input
+  Adding provider_models.supports_audio_output
+  Adding provider_models.endpoint_protocol
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  Adding api_tests.input_tokens
+  Adding api_tests.output_tokens
+  Adding api_tests.total_tokens
+  Adding api_tests.estimated_cost
+  Adding api_tests.unknown_models
+  Adding usage_records.pricing_classification
+  Adding usage_records.source
+  Adding quota_snapshots.requests_limit
+  Adding quota_snapshots.tokens_remaining
+  Adding quota_snapshots.tokens_limit
+  Adding quota_snapshots.credits_remaining
+  Adding quota_snapshots.currency
+  Adding quota_snapshots.request_reset_at
+  Adding quota_snapshots.token_reset_at
+  Adding quota_snapshots.retry_after_seconds
+  Adding quota_snapshots.replenishment_mode
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > keeps current OpenRouter incomplete catalog prices unknown across startup migration
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  Adding api_keys.unknown_model_count
+  Adding provider_models.pricing_classification
+  Adding provider_models.max_output_tokens
+  Adding provider_models.supports_audio_input
+  Adding provider_models.supports_audio_output
+  Adding provider_models.endpoint_protocol
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  Adding api_tests.input_tokens
+  Adding api_tests.output_tokens
+  Adding api_tests.total_tokens
+  Adding api_tests.estimated_cost
+  Adding api_tests.unknown_models
+  Adding usage_records.pricing_classification
+  Adding usage_records.source
+  Adding quota_snapshots.requests_limit
+  Adding quota_snapshots.tokens_remaining
+  Adding quota_snapshots.tokens_limit
+  Adding quota_snapshots.credits_remaining
+  Adding quota_snapshots.currency
+  Adding quota_snapshots.request_reset_at
+  Adding quota_snapshots.token_reset_at
+  Adding quota_snapshots.retry_after_seconds
+  Adding quota_snapshots.replenishment_mode
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  provider_models.access_classification already exists
+  provider_models.availability_source already exists
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  api_tests.actual_model_id already exists
+  api_tests.provider_reported_cost already exists
+  usage_records.actual_model_id already exists
+  usage_records.provider_reported_cost already exists
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > adds nullable provider evidence and preserves it across repeated migrations
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  Adding api_keys.unknown_model_count
+  Adding provider_models.pricing_classification
+  Adding provider_models.max_output_tokens
+  Adding provider_models.supports_audio_input
+  Adding provider_models.supports_audio_output
+  Adding provider_models.endpoint_protocol
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  Adding api_tests.input_tokens
+  Adding api_tests.output_tokens
+  Adding api_tests.total_tokens
+  Adding api_tests.estimated_cost
+  Adding api_tests.unknown_models
+  Adding usage_records.pricing_classification
+  Adding usage_records.source
+  Adding quota_snapshots.requests_limit
+  Adding quota_snapshots.tokens_remaining
+  Adding quota_snapshots.tokens_limit
+  Adding quota_snapshots.credits_remaining
+  Adding quota_snapshots.currency
+  Adding quota_snapshots.request_reset_at
+  Adding quota_snapshots.token_reset_at
+  Adding quota_snapshots.retry_after_seconds
+  Adding quota_snapshots.replenishment_mode
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  provider_models.access_classification already exists
+  provider_models.availability_source already exists
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  api_tests.actual_model_id already exists
+  api_tests.provider_reported_cost already exists
+  usage_records.actual_model_id already exists
+  usage_records.provider_reported_cost already exists
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+stdout | src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > is idempotent: a second migration run preserves data and schema
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  Adding api_keys.unknown_model_count
+  Adding provider_models.pricing_classification
+  Adding provider_models.max_output_tokens
+  Adding provider_models.supports_audio_input
+  Adding provider_models.supports_audio_output
+  Adding provider_models.endpoint_protocol
+  Adding provider_models.access_classification
+  Adding provider_models.availability_source
+  Adding api_tests.input_tokens
+  Adding api_tests.output_tokens
+  Adding api_tests.total_tokens
+  Adding api_tests.estimated_cost
+  Adding api_tests.unknown_models
+  Adding usage_records.pricing_classification
+  Adding usage_records.source
+  Adding quota_snapshots.requests_limit
+  Adding quota_snapshots.tokens_remaining
+  Adding quota_snapshots.tokens_limit
+  Adding quota_snapshots.credits_remaining
+  Adding quota_snapshots.currency
+  Adding quota_snapshots.request_reset_at
+  Adding quota_snapshots.token_reset_at
+  Adding quota_snapshots.retry_after_seconds
+  Adding quota_snapshots.replenishment_mode
+  Adding api_tests.actual_model_id
+  Adding api_tests.provider_reported_cost
+  Adding usage_records.actual_model_id
+  Adding usage_records.provider_reported_cost
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+Running database migration...
+Creating/verifying tables...
+Tables created/verified.
+Checking for missing columns...
+  api_keys.unknown_model_count already exists
+  provider_models.pricing_classification already exists
+  provider_models.max_output_tokens already exists
+  provider_models.supports_audio_input already exists
+  provider_models.supports_audio_output already exists
+  provider_models.endpoint_protocol already exists
+  provider_models.access_classification already exists
+  provider_models.availability_source already exists
+  api_tests.input_tokens already exists
+  api_tests.output_tokens already exists
+  api_tests.total_tokens already exists
+  api_tests.estimated_cost already exists
+  api_tests.unknown_models already exists
+  usage_records.pricing_classification already exists
+  usage_records.source already exists
+  quota_snapshots.requests_limit already exists
+  quota_snapshots.tokens_remaining already exists
+  quota_snapshots.tokens_limit already exists
+  quota_snapshots.credits_remaining already exists
+  quota_snapshots.currency already exists
+  quota_snapshots.request_reset_at already exists
+  quota_snapshots.token_reset_at already exists
+  quota_snapshots.retry_after_seconds already exists
+  quota_snapshots.replenishment_mode already exists
+  api_tests.actual_model_id already exists
+  api_tests.provider_reported_cost already exists
+  usage_records.actual_model_id already exists
+  usage_records.provider_reported_cost already exists
+Backfilling pricing_classification...
+Backfilling usage_records pricing_classification...
+Creating unique index on provider_models(api_key_id, model_id)...
+  Unique index created successfully
+Migration complete!
+
+ ✓ src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > removes duplicate (api_key_id, model_id) rows, keeping the newest 21ms
+ ✓ src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > creates the unique (api_key_id, model_id) index and enforces it 22ms
+ ✓ src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > keeps current OpenRouter incomplete catalog prices unknown across startup migration 26ms
+ ✓ src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > adds nullable provider evidence and preserves it across repeated migrations 24ms
+ ✓ src/__tests__/migration/legacy-upgrade.test.ts > Production migration over a LEGACY database > is idempotent: a second migration run preserves data and schema 28ms
+
+ Test Files  3 passed (3)
+      Tests  25 passed (25)
+   Start at  02:39:20
+   Duration  3.08s (transform 491ms, setup 204ms, collect 5.12s, tests 457ms, environment 2ms, prepare 1.06s)
+
+
+> ntk-api-tester@1.0.0 test:responsive
+> npx playwright test tests/responsive.spec.ts --reporter=list
+
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because --allow-scripts was passed on the command line
+[Isolated API] (node:23440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Isolated API] (Use `node --trace-warnings ...` to show where the warning was created)
+[Isolated API] (node:8672) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Isolated API] (Use `node --trace-warnings ...` to show where the warning was created)
+[Isolated API] (node:19392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Isolated API] (Use `node --trace-warnings ...` to show where the warning was created)
+[Isolated API] Running database migration...
+[Isolated API] Creating/verifying tables...
+[Isolated API] Tables created/verified.
+[Isolated API] Checking for missing columns...
+[Isolated API]   api_keys.unknown_model_count already exists
+[Isolated API]   provider_models.pricing_classification already exists
+[Isolated API]   provider_models.max_output_tokens already exists
+[Isolated API]   provider_models.supports_audio_input already exists
+[Isolated API]   provider_models.supports_audio_output already exists
+[Isolated API]   provider_models.endpoint_protocol already exists
+[Isolated API]   Adding provider_models.access_classification
+[Isolated API]   Adding provider_models.availability_source
+[Isolated API]   api_tests.input_tokens already exists
+[Isolated API]   api_tests.output_tokens already exists
+[Isolated API]   api_tests.total_tokens already exists
+[Isolated API]   api_tests.estimated_cost already exists
+[Isolated API]   api_tests.unknown_models already exists
+[Isolated API]   usage_records.pricing_classification already exists
+[Isolated API]   usage_records.source already exists
+[Isolated API]   quota_snapshots.requests_limit already exists
+[Isolated API]   quota_snapshots.tokens_remaining already exists
+[Isolated API]   quota_snapshots.tokens_limit already exists
+[Isolated API]   quota_snapshots.credits_remaining already exists
+[Isolated API]   quota_snapshots.currency already exists
+[Isolated API]   quota_snapshots.request_reset_at already exists
+[Isolated API]   quota_snapshots.token_reset_at already exists
+[Isolated API]   quota_snapshots.retry_after_seconds already exists
+[Isolated API]   quota_snapshots.replenishment_mode already exists
+[Isolated API]   Adding api_tests.actual_model_id
+[Isolated API]   Adding api_tests.provider_reported_cost
+[Isolated API]   Adding usage_records.actual_model_id
+[Isolated API]   Adding usage_records.provider_reported_cost
+[Isolated API] Backfilling pricing_classification...
+[Isolated API] Backfilling usage_records pricing_classification...
+[Isolated API] Creating unique index on provider_models(api_key_id, model_id)...
+[Isolated API]   Unique index created successfully
+[Isolated API] Migration complete!
+[Isolated API] Database seeded successfully
+[Isolated API] NTK API Tester server bound to http://127.0.0.1:43001 (loopback only: true)
+[Isolated API] Allowed browser origins: http://localhost:5173, http://127.0.0.1:5173, http://localhost:4173, http://127.0.0.1:4173, http://127.0.0.1:45173
+[Isolated API] Isolated backend health ready in 5895ms.
+[Isolated UI] (node:18724) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Isolated UI] (Use `node --trace-warnings ...` to show where the warning was created)
+[Isolated UI] (node:14128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Isolated UI] (Use `node --trace-warnings ...` to show where the warning was created)
+[Isolated UI] 
+[Isolated UI]   VITE v6.4.3   verification   ready in 1077 ms
+[Isolated UI] 
+[Isolated UI]   ➜  Local:   http://127.0.0.1:45173/
+[Isolated UI] Isolated frontend health ready in 3239ms.
+
+Running 306 tests using 1 worker
+
+(node:22312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok   1 [chromium] › tests\responsive.spec.ts:104:7 › V12 key actions: lightweight/full/delete at 390px (23.6s)
+  ok   2 [chromium] › tests\responsive.spec.ts:104:7 › V12 key actions: lightweight/full/delete at 1440px (1.8s)
+  ok   3 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 320x568 (320x568) › Dashboard: identity + no overflow (2.2s)
+  ok   4 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 320x568 (320x568) › Dashboard: screenshot (2.2s)
+  ok   5 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 320x568 (320x568) › ApiKeys: identity + no overflow (2.2s)
+  ok   6 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 320x568 (320x568) › ApiKeys: screenshot (2.0s)
+  ok   7 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 320x568 (320x568) › Providers: identity + no overflow (2.3s)
+  ok   8 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 320x568 (320x568) › Providers: screenshot (2.3s)
+  ok   9 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 320x568 (320x568) › Models: identity + no overflow (2.1s)
+  ok  10 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 320x568 (320x568) › Models: screenshot (2.2s)
+  ok  11 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 320x568 (320x568) › Compare: identity + no overflow (2.1s)
+  ok  12 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 320x568 (320x568) › Compare: screenshot (1.9s)
+  ok  13 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 320x568 (320x568) › Usage: identity + no overflow (2.2s)
+  ok  14 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 320x568 (320x568) › Usage: screenshot (1.7s)
+  ok  15 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 320x568 (320x568) › History: identity + no overflow (2.1s)
+  ok  16 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 320x568 (320x568) › History: screenshot (2.0s)
+  ok  17 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 320x568 (320x568) › Projects: identity + no overflow (2.1s)
+  ok  18 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 320x568 (320x568) › Projects: screenshot (2.1s)
+  ok  19 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 320x568 (320x568) › Settings: identity + no overflow (2.2s)
+  ok  20 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 320x568 (320x568) › Settings: screenshot (2.2s)
+  ok  21 [chromium] › tests\responsive.spec.ts:162:11 › Viewport 320x568 (320x568) › Bottom nav visible (1.8s)
+  ok  22 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 360x800 (360x800) › Dashboard: identity + no overflow (2.1s)
+  ok  23 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 360x800 (360x800) › Dashboard: screenshot (2.0s)
+  ok  24 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 360x800 (360x800) › ApiKeys: identity + no overflow (2.0s)
+  ok  25 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 360x800 (360x800) › ApiKeys: screenshot (2.1s)
+  ok  26 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 360x800 (360x800) › Providers: identity + no overflow (2.4s)
+  ok  27 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 360x800 (360x800) › Providers: screenshot (2.5s)
+  ok  28 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 360x800 (360x800) › Models: identity + no overflow (2.4s)
+  ok  29 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 360x800 (360x800) › Models: screenshot (2.2s)
+  ok  30 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 360x800 (360x800) › Compare: identity + no overflow (2.0s)
+  ok  31 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 360x800 (360x800) › Compare: screenshot (2.0s)
+  ok  32 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 360x800 (360x800) › Usage: identity + no overflow (2.3s)
+  ok  33 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 360x800 (360x800) › Usage: screenshot (2.1s)
+  ok  34 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 360x800 (360x800) › History: identity + no overflow (2.0s)
+  ok  35 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 360x800 (360x800) › History: screenshot (2.0s)
+  ok  36 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 360x800 (360x800) › Projects: identity + no overflow (2.0s)
+  ok  37 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 360x800 (360x800) › Projects: screenshot (2.1s)
+  ok  38 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 360x800 (360x800) › Settings: identity + no overflow (1.8s)
+  ok  39 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 360x800 (360x800) › Settings: screenshot (2.3s)
+  ok  40 [chromium] › tests\responsive.spec.ts:162:11 › Viewport 360x800 (360x800) › Bottom nav visible (1.8s)
+  ok  41 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 390x844 (390x844) › Dashboard: identity + no overflow (2.4s)
+  ok  42 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 390x844 (390x844) › Dashboard: screenshot (2.3s)
+  ok  43 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 390x844 (390x844) › ApiKeys: identity + no overflow (2.3s)
+  ok  44 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 390x844 (390x844) › ApiKeys: screenshot (2.3s)
+  ok  45 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 390x844 (390x844) › Providers: identity + no overflow (2.2s)
+  ok  46 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 390x844 (390x844) › Providers: screenshot (2.4s)
+  ok  47 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 390x844 (390x844) › Models: identity + no overflow (2.2s)
+  ok  48 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 390x844 (390x844) › Models: screenshot (2.2s)
+  ok  49 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 390x844 (390x844) › Compare: identity + no overflow (2.2s)
+  ok  50 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 390x844 (390x844) › Compare: screenshot (2.2s)
+  ok  51 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 390x844 (390x844) › Usage: identity + no overflow (1.7s)
+  ok  52 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 390x844 (390x844) › Usage: screenshot (2.3s)
+  ok  53 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 390x844 (390x844) › History: identity + no overflow (2.1s)
+  ok  54 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 390x844 (390x844) › History: screenshot (2.2s)
+  ok  55 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 390x844 (390x844) › Projects: identity + no overflow (2.2s)
+  ok  56 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 390x844 (390x844) › Projects: screenshot (2.2s)
+  ok  57 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 390x844 (390x844) › Settings: identity + no overflow (2.2s)
+  ok  58 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 390x844 (390x844) › Settings: screenshot (2.2s)
+  ok  59 [chromium] › tests\responsive.spec.ts:162:11 › Viewport 390x844 (390x844) › Bottom nav visible (1.8s)
+  ok  60 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 412x915 (412x915) › Dashboard: identity + no overflow (2.2s)
+  ok  61 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 412x915 (412x915) › Dashboard: screenshot (2.3s)
+  ok  62 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 412x915 (412x915) › ApiKeys: identity + no overflow (2.2s)
+  ok  63 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 412x915 (412x915) › ApiKeys: screenshot (2.2s)
+  ok  64 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 412x915 (412x915) › Providers: identity + no overflow (2.3s)
+  ok  65 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 412x915 (412x915) › Providers: screenshot (2.4s)
+  ok  66 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 412x915 (412x915) › Models: identity + no overflow (2.2s)
+  ok  67 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 412x915 (412x915) › Models: screenshot (2.1s)
+  ok  68 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 412x915 (412x915) › Compare: identity + no overflow (2.1s)
+  ok  69 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 412x915 (412x915) › Compare: screenshot (2.2s)
+  ok  70 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 412x915 (412x915) › Usage: identity + no overflow (2.4s)
+  ok  71 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 412x915 (412x915) › Usage: screenshot (2.2s)
+  ok  72 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 412x915 (412x915) › History: identity + no overflow (2.2s)
+  ok  73 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 412x915 (412x915) › History: screenshot (2.2s)
+  ok  74 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 412x915 (412x915) › Projects: identity + no overflow (2.1s)
+  ok  75 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 412x915 (412x915) › Projects: screenshot (2.2s)
+  ok  76 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 412x915 (412x915) › Settings: identity + no overflow (2.2s)
+  ok  77 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 412x915 (412x915) › Settings: screenshot (2.2s)
+  ok  78 [chromium] › tests\responsive.spec.ts:162:11 › Viewport 412x915 (412x915) › Bottom nav visible (1.8s)
+  ok  79 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 768x1024 (768x1024) › Dashboard: identity + no overflow (2.2s)
+  ok  80 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 768x1024 (768x1024) › Dashboard: screenshot (2.3s)
+  ok  81 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 768x1024 (768x1024) › ApiKeys: identity + no overflow (2.1s)
+  ok  82 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 768x1024 (768x1024) › ApiKeys: screenshot (2.2s)
+  ok  83 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 768x1024 (768x1024) › Providers: identity + no overflow (2.4s)
+  ok  84 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 768x1024 (768x1024) › Providers: screenshot (2.4s)
+  ok  85 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 768x1024 (768x1024) › Models: identity + no overflow (2.3s)
+  ok  86 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 768x1024 (768x1024) › Models: screenshot (2.2s)
+  ok  87 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 768x1024 (768x1024) › Compare: identity + no overflow (2.1s)
+  ok  88 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 768x1024 (768x1024) › Compare: screenshot (2.2s)
+  ok  89 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 768x1024 (768x1024) › Usage: identity + no overflow (2.2s)
+  ok  90 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 768x1024 (768x1024) › Usage: screenshot (1.9s)
+  ok  91 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 768x1024 (768x1024) › History: identity + no overflow (2.3s)
+  ok  92 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 768x1024 (768x1024) › History: screenshot (2.2s)
+  ok  93 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 768x1024 (768x1024) › Projects: identity + no overflow (2.7s)
+  ok  94 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 768x1024 (768x1024) › Projects: screenshot (2.4s)
+  ok  95 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 768x1024 (768x1024) › Settings: identity + no overflow (2.2s)
+  ok  96 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 768x1024 (768x1024) › Settings: screenshot (1.8s)
+  ok  97 [chromium] › tests\responsive.spec.ts:162:11 › Viewport 768x1024 (768x1024) › Bottom nav visible (1.4s)
+  ok  98 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1024x768 (1024x768) › Dashboard: identity + no overflow (2.3s)
+  ok  99 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1024x768 (1024x768) › Dashboard: screenshot (1.8s)
+  ok 100 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1024x768 (1024x768) › ApiKeys: identity + no overflow (2.2s)
+  ok 101 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1024x768 (1024x768) › ApiKeys: screenshot (2.4s)
+  ok 102 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1024x768 (1024x768) › Providers: identity + no overflow (2.7s)
+  ok 103 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1024x768 (1024x768) › Providers: screenshot (2.5s)
+  ok 104 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1024x768 (1024x768) › Models: identity + no overflow (2.4s)
+  ok 105 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1024x768 (1024x768) › Models: screenshot (2.5s)
+  ok 106 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1024x768 (1024x768) › Compare: identity + no overflow (2.6s)
+  ok 107 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1024x768 (1024x768) › Compare: screenshot (2.4s)
+  ok 108 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1024x768 (1024x768) › Usage: identity + no overflow (1.8s)
+  ok 109 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1024x768 (1024x768) › Usage: screenshot (2.4s)
+  ok 110 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1024x768 (1024x768) › History: identity + no overflow (2.5s)
+  ok 111 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1024x768 (1024x768) › History: screenshot (2.5s)
+  ok 112 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1024x768 (1024x768) › Projects: identity + no overflow (2.5s)
+  ok 113 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1024x768 (1024x768) › Projects: screenshot (2.4s)
+  ok 114 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1024x768 (1024x768) › Settings: identity + no overflow (1.8s)
+  ok 115 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1024x768 (1024x768) › Settings: screenshot (1.9s)
+  ok 116 [chromium] › tests\responsive.spec.ts:170:11 › Viewport 1024x768 (1024x768) › Sidebar visible at xl+ (1.4s)
+  ok 117 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1280x720 (1280x720) › Dashboard: identity + no overflow (1.9s)
+  ok 118 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1280x720 (1280x720) › Dashboard: screenshot (2.0s)
+  ok 119 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1280x720 (1280x720) › ApiKeys: identity + no overflow (2.3s)
+  ok 120 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1280x720 (1280x720) › ApiKeys: screenshot (2.0s)
+  ok 121 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1280x720 (1280x720) › Providers: identity + no overflow (2.6s)
+  ok 122 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1280x720 (1280x720) › Providers: screenshot (1.9s)
+  ok 123 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1280x720 (1280x720) › Models: identity + no overflow (1.8s)
+  ok 124 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1280x720 (1280x720) › Models: screenshot (2.0s)
+  ok 125 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1280x720 (1280x720) › Compare: identity + no overflow (1.8s)
+  ok 126 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1280x720 (1280x720) › Compare: screenshot (2.0s)
+  ok 127 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1280x720 (1280x720) › Usage: identity + no overflow (1.8s)
+  ok 128 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1280x720 (1280x720) › Usage: screenshot (2.0s)
+  ok 129 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1280x720 (1280x720) › History: identity + no overflow (2.4s)
+  ok 130 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1280x720 (1280x720) › History: screenshot (2.0s)
+  ok 131 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1280x720 (1280x720) › Projects: identity + no overflow (2.3s)
+  ok 132 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1280x720 (1280x720) › Projects: screenshot (2.7s)
+  ok 133 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1280x720 (1280x720) › Settings: identity + no overflow (1.8s)
+  ok 134 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1280x720 (1280x720) › Settings: screenshot (2.0s)
+  ok 135 [chromium] › tests\responsive.spec.ts:170:11 › Viewport 1280x720 (1280x720) › Sidebar visible at xl+ (1.3s)
+  ok 136 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1440x900 (1440x900) › Dashboard: identity + no overflow (1.9s)
+  ok 137 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1440x900 (1440x900) › Dashboard: screenshot (2.0s)
+  ok 138 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1440x900 (1440x900) › ApiKeys: identity + no overflow (2.0s)
+  ok 139 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1440x900 (1440x900) › ApiKeys: screenshot (1.9s)
+  ok 140 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1440x900 (1440x900) › Providers: identity + no overflow (2.8s)
+  ok 141 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1440x900 (1440x900) › Providers: screenshot (2.0s)
+  ok 142 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1440x900 (1440x900) › Models: identity + no overflow (1.8s)
+  ok 143 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1440x900 (1440x900) › Models: screenshot (2.0s)
+  ok 144 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1440x900 (1440x900) › Compare: identity + no overflow (1.9s)
+  ok 145 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1440x900 (1440x900) › Compare: screenshot (2.1s)
+  ok 146 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1440x900 (1440x900) › Usage: identity + no overflow (1.8s)
+  ok 147 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1440x900 (1440x900) › Usage: screenshot (2.1s)
+  ok 148 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1440x900 (1440x900) › History: identity + no overflow (1.8s)
+  ok 149 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1440x900 (1440x900) › History: screenshot (2.1s)
+  ok 150 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1440x900 (1440x900) › Projects: identity + no overflow (2.3s)
+  ok 151 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1440x900 (1440x900) › Projects: screenshot (2.5s)
+  ok 152 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1440x900 (1440x900) › Settings: identity + no overflow (2.3s)
+  ok 153 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1440x900 (1440x900) › Settings: screenshot (2.2s)
+  ok 154 [chromium] › tests\responsive.spec.ts:170:11 › Viewport 1440x900 (1440x900) › Sidebar visible at xl+ (1.3s)
+  ok 155 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1920x1080 (1920x1080) › Dashboard: identity + no overflow (1.9s)
+  ok 156 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1920x1080 (1920x1080) › Dashboard: screenshot (2.0s)
+  ok 157 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1920x1080 (1920x1080) › ApiKeys: identity + no overflow (2.0s)
+  ok 158 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1920x1080 (1920x1080) › ApiKeys: screenshot (2.2s)
+  ok 159 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1920x1080 (1920x1080) › Providers: identity + no overflow (2.4s)
+  ok 160 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1920x1080 (1920x1080) › Providers: screenshot (2.0s)
+  ok 161 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1920x1080 (1920x1080) › Models: identity + no overflow (2.1s)
+  ok 162 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1920x1080 (1920x1080) › Models: screenshot (2.5s)
+  ok 163 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1920x1080 (1920x1080) › Compare: identity + no overflow (1.8s)
+  ok 164 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1920x1080 (1920x1080) › Compare: screenshot (1.9s)
+  ok 165 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1920x1080 (1920x1080) › Usage: identity + no overflow (2.0s)
+  ok 166 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1920x1080 (1920x1080) › Usage: screenshot (2.0s)
+  ok 167 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1920x1080 (1920x1080) › History: identity + no overflow (2.5s)
+  ok 168 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1920x1080 (1920x1080) › History: screenshot (2.5s)
+  ok 169 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1920x1080 (1920x1080) › Projects: identity + no overflow (2.5s)
+  ok 170 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1920x1080 (1920x1080) › Projects: screenshot (2.4s)
+  ok 171 [chromium] › tests\responsive.spec.ts:146:11 › Viewport 1920x1080 (1920x1080) › Settings: identity + no overflow (1.7s)
+  ok 172 [chromium] › tests\responsive.spec.ts:153:11 › Viewport 1920x1080 (1920x1080) › Settings: screenshot (2.0s)
+  ok 173 [chromium] › tests\responsive.spec.ts:170:11 › Viewport 1920x1080 (1920x1080) › Sidebar visible at xl+ (1.3s)
+  ok 174 [chromium] › tests\responsive.spec.ts:182:9 › Direct navigation (fresh load) for all routes › Dashboard: direct load at 390x844 (2.5s)
+  ok 175 [chromium] › tests\responsive.spec.ts:190:9 › Direct navigation (fresh load) for all routes › Dashboard: reload at 390x844 (3.4s)
+  ok 176 [chromium] › tests\responsive.spec.ts:182:9 › Direct navigation (fresh load) for all routes › ApiKeys: direct load at 390x844 (2.3s)
+  ok 177 [chromium] › tests\responsive.spec.ts:190:9 › Direct navigation (fresh load) for all routes › ApiKeys: reload at 390x844 (3.5s)
+  ok 178 [chromium] › tests\responsive.spec.ts:182:9 › Direct navigation (fresh load) for all routes › Providers: direct load at 390x844 (2.6s)
+  ok 179 [chromium] › tests\responsive.spec.ts:190:9 › Direct navigation (fresh load) for all routes › Providers: reload at 390x844 (3.8s)
+  ok 180 [chromium] › tests\responsive.spec.ts:182:9 › Direct navigation (fresh load) for all routes › Models: direct load at 390x844 (2.2s)
+  ok 181 [chromium] › tests\responsive.spec.ts:190:9 › Direct navigation (fresh load) for all routes › Models: reload at 390x844 (3.4s)
+  ok 182 [chromium] › tests\responsive.spec.ts:182:9 › Direct navigation (fresh load) for all routes › Compare: direct load at 390x844 (2.3s)
+  ok 183 [chromium] › tests\responsive.spec.ts:190:9 › Direct navigation (fresh load) for all routes › Compare: reload at 390x844 (3.9s)
+  ok 184 [chromium] › tests\responsive.spec.ts:182:9 › Direct navigation (fresh load) for all routes › Usage: direct load at 390x844 (1.8s)
+  ok 185 [chromium] › tests\responsive.spec.ts:190:9 › Direct navigation (fresh load) for all routes › Usage: reload at 390x844 (3.2s)
+  ok 186 [chromium] › tests\responsive.spec.ts:182:9 › Direct navigation (fresh load) for all routes › History: direct load at 390x844 (2.5s)
+  ok 187 [chromium] › tests\responsive.spec.ts:190:9 › Direct navigation (fresh load) for all routes › History: reload at 390x844 (3.6s)
+  ok 188 [chromium] › tests\responsive.spec.ts:182:9 › Direct navigation (fresh load) for all routes › Projects: direct load at 390x844 (2.4s)
+  ok 189 [chromium] › tests\responsive.spec.ts:190:9 › Direct navigation (fresh load) for all routes › Projects: reload at 390x844 (3.8s)
+  ok 190 [chromium] › tests\responsive.spec.ts:182:9 › Direct navigation (fresh load) for all routes › Settings: direct load at 390x844 (2.4s)
+  ok 191 [chromium] › tests\responsive.spec.ts:190:9 › Direct navigation (fresh load) for all routes › Settings: reload at 390x844 (3.4s)
+  ok 192 [chromium] › tests\responsive.spec.ts:226:9 › Client-side navigation from Dashboard › Navigate to Dashboard via bottom nav (1.7s)
+  ok 193 [chromium] › tests\responsive.spec.ts:226:9 › Client-side navigation from Dashboard › Navigate to API Keys via bottom nav (1.9s)
+  ok 194 [chromium] › tests\responsive.spec.ts:226:9 › Client-side navigation from Dashboard › Navigate to Providers via bottom nav (1.9s)
+  ok 195 [chromium] › tests\responsive.spec.ts:226:9 › Client-side navigation from Dashboard › Navigate to Models via bottom nav (1.7s)
+  ok 196 [chromium] › tests\responsive.spec.ts:244:9 › Client-side navigation from Dashboard › Navigate to Compare via More drawer (2.7s)
+  ok 197 [chromium] › tests\responsive.spec.ts:244:9 › Client-side navigation from Dashboard › Navigate to Usage via More drawer (2.6s)
+  ok 198 [chromium] › tests\responsive.spec.ts:244:9 › Client-side navigation from Dashboard › Navigate to History via More drawer (2.6s)
+  ok 199 [chromium] › tests\responsive.spec.ts:244:9 › Client-side navigation from Dashboard › Navigate to Projects via More drawer (2.1s)
+  ok 200 [chromium] › tests\responsive.spec.ts:244:9 › Client-side navigation from Dashboard › Navigate to Settings via More drawer (2.6s)
+  ok 201 [chromium] › tests\responsive.spec.ts:278:7 › More drawer behavior › More drawer opens and closes via close button (1.6s)
+  ok 202 [chromium] › tests\responsive.spec.ts:291:7 › More drawer behavior › More drawer closes on Escape (1.9s)
+  ok 203 [chromium] › tests\responsive.spec.ts:302:7 › More drawer behavior › More drawer closes on backdrop click (1.6s)
+  ok 204 [chromium] › tests\responsive.spec.ts:315:7 › More drawer behavior › More drawer shows all 5 route links (1.5s)
+  ok 205 [chromium] › tests\responsive.spec.ts:331:7 › Layout header buttons › Add API Key button navigates to /api-keys (1.9s)
+  ok 206 [chromium] › tests\responsive.spec.ts:343:7 › Layout header buttons › Test All button shows toast feedback (1.6s)
+  ok 207 [chromium] › tests\responsive.spec.ts:361:9 › Add API Key sheet › Sheet opens and closes at 320x568 (2.3s)
+  ok 208 [chromium] › tests\responsive.spec.ts:384:9 › Add API Key sheet › Sheet form fields visible at 320x568 (2.1s)
+  ok 209 [chromium] › tests\responsive.spec.ts:361:9 › Add API Key sheet › Sheet opens and closes at 360x800 (2.6s)
+  ok 210 [chromium] › tests\responsive.spec.ts:384:9 › Add API Key sheet › Sheet form fields visible at 360x800 (2.1s)
+  ok 211 [chromium] › tests\responsive.spec.ts:361:9 › Add API Key sheet › Sheet opens and closes at 390x844 (2.5s)
+  ok 212 [chromium] › tests\responsive.spec.ts:384:9 › Add API Key sheet › Sheet form fields visible at 390x844 (2.2s)
+  ok 213 [chromium] › tests\responsive.spec.ts:361:9 › Add API Key sheet › Sheet opens and closes at 412x915 (2.4s)
+  ok 214 [chromium] › tests\responsive.spec.ts:384:9 › Add API Key sheet › Sheet form fields visible at 412x915 (1.9s)
+  ok 215 [chromium] › tests\responsive.spec.ts:361:9 › Add API Key sheet › Sheet opens and closes at 768x1024 (2.4s)
+  ok 216 [chromium] › tests\responsive.spec.ts:384:9 › Add API Key sheet › Sheet form fields visible at 768x1024 (2.0s)
+  ok 217 [chromium] › tests\responsive.spec.ts:361:9 › Add API Key sheet › Sheet opens and closes at 1024x768 (2.8s)
+  ok 218 [chromium] › tests\responsive.spec.ts:384:9 › Add API Key sheet › Sheet form fields visible at 1024x768 (2.5s)
+  ok 219 [chromium] › tests\responsive.spec.ts:361:9 › Add API Key sheet › Sheet opens and closes at 1280x720 (2.0s)
+  ok 220 [chromium] › tests\responsive.spec.ts:384:9 › Add API Key sheet › Sheet form fields visible at 1280x720 (1.7s)
+  ok 221 [chromium] › tests\responsive.spec.ts:361:9 › Add API Key sheet › Sheet opens and closes at 1440x900 (1.9s)
+  ok 222 [chromium] › tests\responsive.spec.ts:384:9 › Add API Key sheet › Sheet form fields visible at 1440x900 (1.9s)
+  ok 223 [chromium] › tests\responsive.spec.ts:361:9 › Add API Key sheet › Sheet opens and closes at 1920x1080 (2.4s)
+  ok 224 [chromium] › tests\responsive.spec.ts:384:9 › Add API Key sheet › Sheet form fields visible at 1920x1080 (2.1s)
+  ok 225 [chromium] › tests\responsive.spec.ts:412:9 › Project modal › New Project modal opens and closes at 320x568 (2.2s)
+  ok 226 [chromium] › tests\responsive.spec.ts:433:9 › Project modal › New Project modal form fields at 320x568 (2.1s)
+  ok 227 [chromium] › tests\responsive.spec.ts:412:9 › Project modal › New Project modal opens and closes at 360x800 (2.4s)
+  ok 228 [chromium] › tests\responsive.spec.ts:433:9 › Project modal › New Project modal form fields at 360x800 (2.0s)
+  ok 229 [chromium] › tests\responsive.spec.ts:412:9 › Project modal › New Project modal opens and closes at 390x844 (2.3s)
+  ok 230 [chromium] › tests\responsive.spec.ts:433:9 › Project modal › New Project modal form fields at 390x844 (2.2s)
+  ok 231 [chromium] › tests\responsive.spec.ts:412:9 › Project modal › New Project modal opens and closes at 412x915 (2.2s)
+  ok 232 [chromium] › tests\responsive.spec.ts:433:9 › Project modal › New Project modal form fields at 412x915 (1.9s)
+  ok 233 [chromium] › tests\responsive.spec.ts:412:9 › Project modal › New Project modal opens and closes at 768x1024 (2.4s)
+  ok 234 [chromium] › tests\responsive.spec.ts:433:9 › Project modal › New Project modal form fields at 768x1024 (1.9s)
+  ok 235 [chromium] › tests\responsive.spec.ts:412:9 › Project modal › New Project modal opens and closes at 1024x768 (2.4s)
+  ok 236 [chromium] › tests\responsive.spec.ts:433:9 › Project modal › New Project modal form fields at 1024x768 (1.9s)
+  ok 237 [chromium] › tests\responsive.spec.ts:412:9 › Project modal › New Project modal opens and closes at 1280x720 (1.8s)
+  ok 238 [chromium] › tests\responsive.spec.ts:433:9 › Project modal › New Project modal form fields at 1280x720 (1.9s)
+  ok 239 [chromium] › tests\responsive.spec.ts:412:9 › Project modal › New Project modal opens and closes at 1440x900 (2.3s)
+  ok 240 [chromium] › tests\responsive.spec.ts:433:9 › Project modal › New Project modal form fields at 1440x900 (2.0s)
+  ok 241 [chromium] › tests\responsive.spec.ts:412:9 › Project modal › New Project modal opens and closes at 1920x1080 (2.1s)
+  ok 242 [chromium] › tests\responsive.spec.ts:433:9 › Project modal › New Project modal form fields at 1920x1080 (2.8s)
+  ok 243 [chromium] › tests\responsive.spec.ts:461:9 › Element boundary checks › Cards and tables within viewport at 320x568 (8.2s)
+  ok 244 [chromium] › tests\responsive.spec.ts:461:9 › Element boundary checks › Cards and tables within viewport at 360x800 (8.4s)
+  ok 245 [chromium] › tests\responsive.spec.ts:461:9 › Element boundary checks › Cards and tables within viewport at 390x844 (7.0s)
+  ok 246 [chromium] › tests\responsive.spec.ts:461:9 › Element boundary checks › Cards and tables within viewport at 412x915 (7.5s)
+  ok 247 [chromium] › tests\responsive.spec.ts:461:9 › Element boundary checks › Cards and tables within viewport at 768x1024 (7.4s)
+  ok 248 [chromium] › tests\responsive.spec.ts:461:9 › Element boundary checks › Cards and tables within viewport at 1024x768 (7.9s)
+  ok 249 [chromium] › tests\responsive.spec.ts:461:9 › Element boundary checks › Cards and tables within viewport at 1280x720 (9.3s)
+  ok 250 [chromium] › tests\responsive.spec.ts:461:9 › Element boundary checks › Cards and tables within viewport at 1440x900 (9.6s)
+  ok 251 [chromium] › tests\responsive.spec.ts:461:9 › Element boundary checks › Cards and tables within viewport at 1920x1080 (10.3s)
+  ok 252 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 320px - no overflow (2.0s)
+  ok 253 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 350px - no overflow (2.0s)
+  ok 254 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 390px - no overflow (2.0s)
+  ok 255 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 430px - no overflow (2.1s)
+  ok 256 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 480px - no overflow (2.1s)
+  ok 257 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 640px - no overflow (2.7s)
+  ok 258 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 768px - no overflow (1.8s)
+  ok 259 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 850px - no overflow (2.6s)
+  ok 260 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 950px - no overflow (2.2s)
+  ok 261 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 1024px - no overflow (2.1s)
+  ok 262 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 1100px - no overflow (2.0s)
+  ok 263 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 1180px - no overflow (2.0s)
+  ok 264 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 1280px - no overflow (2.5s)
+  ok 265 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 1366px - no overflow (1.9s)
+  ok 266 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 1440px - no overflow (2.4s)
+  ok 267 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 1536px - no overflow (2.3s)
+  ok 268 [chromium] › tests\responsive.spec.ts:487:9 › Continuous resize stress test › Dashboard at 1920px - no overflow (2.7s)
+  ok 269 [chromium] › tests\responsive.spec.ts:502:7 › Long content stress tests › Long provider name in sidebar nav does not overflow (2.1s)
+  ok 270 [chromium] › tests\responsive.spec.ts:508:7 › Long content stress tests › Long API key friendly name does not overflow on mobile cards (1.7s)
+  ok 271 [chromium] › tests\responsive.spec.ts:534:7 › Long content stress tests › Long model name does not overflow on Models page (2.2s)
+  ok 272 [chromium] › tests\responsive.spec.ts:555:7 › Long content stress tests › Long project name does not overflow on Projects page (2.3s)
+  ok 273 [chromium] › tests\responsive.spec.ts:575:7 › Long content stress tests › Long provider description does not overflow on Providers page (2.6s)
+  ok 274 [chromium] › tests\responsive.spec.ts:589:7 › Long content stress tests › Long history entry does not overflow on History page (3.1s)
+  ok 275 [chromium] › tests\responsive.spec.ts:615:7 › Dashboard specifics › Metrics grid at 1024px (4-col, not 6-col) (2.2s)
+  ok 276 [chromium] › tests\responsive.spec.ts:627:7 › Dashboard specifics › Sidebar visible at 1280px, not at 1024px (3.0s)
+  ok 277 [chromium] › tests\responsive.spec.ts:640:7 › Dashboard specifics › Bottom nav hidden at xl (1280px+), visible at 390px (3.5s)
+  ok 278 [chromium] › tests\responsive.spec.ts:657:7 › Routing regression - /api-keys not proxied to backend › API Keys page loads via client-side router at 390x844 (3.2s)
+  ok 279 [chromium] › tests\responsive.spec.ts:674:7 › Routing regression - /api-keys not proxied to backend › Direct /api-keys URL loads correctly (no 404 from proxy) (2.3s)
+  ok 280 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Dashboard at 390x844 (2.3s)
+  ok 281 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: ApiKeys at 390x844 (2.7s)
+  ok 282 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Providers at 390x844 (2.6s)
+  ok 283 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Models at 390x844 (2.1s)
+  ok 284 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Compare at 390x844 (2.3s)
+  ok 285 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Usage at 390x844 (2.2s)
+  ok 286 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: History at 390x844 (2.6s)
+  ok 287 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Projects at 390x844 (2.6s)
+  ok 288 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Settings at 390x844 (2.1s)
+  ok 289 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Dashboard at 1024x768 (2.7s)
+  ok 290 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: ApiKeys at 1024x768 (2.5s)
+  ok 291 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Providers at 1024x768 (2.1s)
+  ok 292 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Models at 1024x768 (2.5s)
+  ok 293 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Compare at 1024x768 (2.6s)
+  ok 294 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Usage at 1024x768 (2.9s)
+  ok 295 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: History at 1024x768 (3.0s)
+  ok 296 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Projects at 1024x768 (2.7s)
+  ok 297 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Settings at 1024x768 (2.1s)
+  ok 298 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Dashboard at 1440x900 (2.6s)
+  ok 299 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: ApiKeys at 1440x900 (2.9s)
+  ok 300 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Providers at 1440x900 (3.1s)
+  ok 301 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Models at 1440x900 (2.4s)
+  ok 302 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Compare at 1440x900 (2.3s)
+  ok 303 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Usage at 1440x900 (2.4s)
+  ok 304 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: History at 1440x900 (2.3s)
+  ok 305 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Projects at 1440x900 (2.3s)
+  ok 306 [chromium] › tests\responsive.spec.ts:700:11 › Screenshot gallery › Final screenshot: Settings at 1440x900 (2.3s)
+
+  Slow test file: [chromium] › tests\responsive.spec.ts (12.7m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  306 passed (13.2m)
+
+> ntk-api-tester@1.0.0 test:onboarding
+> npx playwright test tests/provider-onboarding.spec.ts --reporter=list
+
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because --allow-scripts was passed on the command line
+[Isolated API] (node:18448) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Isolated API] (Use `node --trace-warnings ...` to show where the warning was created)
+[Isolated API] (node:18508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Isolated API] (Use `node --trace-warnings ...` to show where the warning was created)
+[Isolated API] (node:3396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Isolated API] (Use `node --trace-warnings ...` to show where the warning was created)
+[Isolated API] Running database migration...
+[Isolated API] Creating/verifying tables...
+[Isolated API] Tables created/verified.
+[Isolated API] Checking for missing columns...
+[Isolated API]   api_keys.unknown_model_count already exists
+[Isolated API]   provider_models.pricing_classification already exists
+[Isolated API]   provider_models.max_output_tokens already exists
+[Isolated API]   provider_models.supports_audio_input already exists
+[Isolated API]   provider_models.supports_audio_output already exists
+[Isolated API]   provider_models.endpoint_protocol already exists
+[Isolated API]   Adding provider_models.access_classification
+[Isolated API]   Adding provider_models.availability_source
+[Isolated API]   api_tests.input_tokens already exists
+[Isolated API]   api_tests.output_tokens already exists
+[Isolated API]   api_tests.total_tokens already exists
+[Isolated API]   api_tests.estimated_cost already exists
+[Isolated API]   api_tests.unknown_models already exists
+[Isolated API]   usage_records.pricing_classification already exists
+[Isolated API]   usage_records.source already exists
+[Isolated API]   quota_snapshots.requests_limit already exists
+[Isolated API]   quota_snapshots.tokens_remaining already exists
+[Isolated API]   quota_snapshots.tokens_limit already exists
+[Isolated API]   quota_snapshots.credits_remaining already exists
+[Isolated API]   quota_snapshots.currency already exists
+[Isolated API]   quota_snapshots.request_reset_at already exists
+[Isolated API]   quota_snapshots.token_reset_at already exists
+[Isolated API]   quota_snapshots.retry_after_seconds already exists
+[Isolated API]   quota_snapshots.replenishment_mode already exists
+[Isolated API]   Adding api_tests.actual_model_id
+[Isolated API]   Adding api_tests.provider_reported_cost
+[Isolated API]   Adding usage_records.actual_model_id
+[Isolated API]   Adding usage_records.provider_reported_cost
+[Isolated API] Backfilling pricing_classification...
+[Isolated API] Backfilling usage_records pricing_classification...
+[Isolated API] Creating unique index on provider_models(api_key_id, model_id)...
+[Isolated API]   Unique index created successfully
+[Isolated API] Migration complete!
+[Isolated API] Database seeded successfully
+[Isolated API] NTK API Tester server bound to http://127.0.0.1:43001 (loopback only: true)
+[Isolated API] Allowed browser origins: http://localhost:5173, http://127.0.0.1:5173, http://localhost:4173, http://127.0.0.1:4173, http://127.0.0.1:45173
+[Isolated API] Isolated backend health ready in 2494ms.
+[Isolated UI] (node:12020) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Isolated UI] (Use `node --trace-warnings ...` to show where the warning was created)
+[Isolated UI] (node:2244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[Isolated UI] (Use `node --trace-warnings ...` to show where the warning was created)
+[Isolated UI] 
+[Isolated UI]   VITE v6.4.3   verification   ready in 870 ms
+[Isolated UI] 
+[Isolated UI]   ➜  Local:   http://127.0.0.1:45173/
+[Isolated UI] Isolated frontend health ready in 2533ms.
+
+Running 8 tests using 1 worker
+
+(node:19904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › tests\provider-onboarding.spec.ts:5:9 › onboarding links, cloud setup and batch matrix at 320px (5.0s)
+  ok 2 [chromium] › tests\provider-onboarding.spec.ts:33:9 › Add API Key uses canonical selected-provider onboarding at 320px (1.3s)
+  ok 3 [chromium] › tests\provider-onboarding.spec.ts:5:9 › onboarding links, cloud setup and batch matrix at 390px (2.0s)
+  ok 4 [chromium] › tests\provider-onboarding.spec.ts:33:9 › Add API Key uses canonical selected-provider onboarding at 390px (1.4s)
+  ok 5 [chromium] › tests\provider-onboarding.spec.ts:5:9 › onboarding links, cloud setup and batch matrix at 1440px (3.1s)
+  ok 6 [chromium] › tests\provider-onboarding.spec.ts:33:9 › Add API Key uses canonical selected-provider onboarding at 1440px (2.0s)
+  ok 7 [chromium] › tests\provider-onboarding.spec.ts:51:5 › cold harness serves its isolated backend through the frontend proxy (266ms)
+  ok 8 [chromium] › tests\provider-onboarding.spec.ts:68:5 › configured provider is ready for validation while missing providers stay setup entries (2.0s)
+
+  8 passed (27.7s)
+
+RUNTIME AUDIT OUTPUT
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because package.json declares its own allowScripts field
+found 0 vulnerabilities

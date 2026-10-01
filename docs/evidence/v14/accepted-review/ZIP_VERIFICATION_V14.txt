@@ -1,0 +1,16 @@
+V14 immutable exact ZIP proof
+ZIP: C:\Users\NTK\Projects\NTK Projects\NTK API Tester\NTK-API-Tester-Core-Review-v14-openrouter-live.zip
+SHA256: A1FF4A497344B2B6AA3D89C9F2AD94EF242E402BC874C96AA261B3114BAD92AC
+Fresh extraction: C:\Users\NTK\Projects\NTK Projects\NTK API Tester\.agent-work\v14\exact-extract-e1aa5416b3fb45269fe72fc1553fbe27
+Live validation: PARTIAL; the single generation returned HTTP 429.
+Source scan exit: 0
+Archive runtime/secret exclusions: PASS
+LIVE_TEST_RESULTS_OPENROUTER.md included: True
+VERIFY_RESULTS.txt included: True
+npm ci exit: 0
+npm run verify exit: 0
+npm audit --omit=dev exit: 0
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because package.json declares its own allowScripts field
+found 0 vulnerabilities
+ZIP hash unchanged after verification: PASS
+{"root":"C:\\Users\\NTK\\Projects\\NTK Projects\\NTK API Tester\\.agent-work\\v14\\exact-extract-e1aa5416b3fb45269fe72fc1553fbe27","filesScanned":136,"result":"CLEAN","hits":[]}

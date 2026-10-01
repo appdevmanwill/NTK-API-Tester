@@ -1,0 +1,312 @@
+import type { ProviderOnboarding } from '../types';
+/** Official acquisition/setup sources reviewed 2026-09-30; unknown is intentional. */
+export const PROVIDER_ONBOARDING: Record<string, ProviderOnboarding> = {
+  "openai": {
+    "apiKeyUrl": "https://platform.openai.com/api-keys",
+    "signupUrl": "https://platform.openai.com/api-keys",
+    "docsUrl": "https://developers.openai.com/api/docs/quickstart",
+    "pricingUrl": "https://developers.openai.com/api/docs/pricing",
+    "credentialAvailability": "billing_required",
+    "freeAccessStatus": "paid_only",
+    "freeAccessNotes": "API billing is separate from ChatGPT subscriptions.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://developers.openai.com/api/docs/quickstart"
+  },
+  "google-gemini": {
+    "apiKeyUrl": "https://aistudio.google.com/api-keys",
+    "signupUrl": "https://aistudio.google.com/api-keys",
+    "docsUrl": "https://ai.google.dev/gemini-api/docs/api-key",
+    "pricingUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "free_tier",
+    "freeAccessNotes": "Free access depends on the model, region and project billing tier. Discovery does not prove the tier.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://ai.google.dev/gemini-api/docs/api-key"
+  },
+  "anthropic": {
+    "apiKeyUrl": "https://platform.claude.com/settings/keys",
+    "signupUrl": "https://platform.claude.com/settings/keys",
+    "docsUrl": "https://platform.claude.com/docs/en/api/overview",
+    "pricingUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "Published API prices apply; this review does not establish guaranteed free API credits.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://platform.claude.com/docs/en/api/overview"
+  },
+  "openrouter": {
+    "apiKeyUrl": "https://openrouter.ai/settings/keys",
+    "signupUrl": "https://openrouter.ai/settings/keys",
+    "docsUrl": "https://openrouter.ai/docs/quickstart",
+    "pricingUrl": "https://openrouter.ai/pricing",
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "free_mode",
+    "freeAccessNotes": "Selected free models have provider limits; paid models remain paid.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://openrouter.ai/docs/quickstart"
+  },
+  "opencode-zen": {
+    "apiKeyUrl": "https://opencode.ai/auth",
+    "signupUrl": "https://opencode.ai/auth",
+    "docsUrl": "https://opencode.ai/docs/zen/",
+    "pricingUrl": "https://opencode.ai/docs/zen/#pricing",
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "free_mode",
+    "freeAccessNotes": "Only designated free models are free; availability can change. Paid models require credits.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://opencode.ai/docs/zen/"
+  },
+  "groq": {
+    "apiKeyUrl": "https://console.groq.com/keys",
+    "signupUrl": "https://console.groq.com/keys",
+    "docsUrl": "https://console.groq.com/docs/quickstart",
+    "pricingUrl": "https://console.groq.com/docs/rate-limits",
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "free_tier",
+    "freeAccessNotes": "Free-plan rate limits apply. Published model list prices are separate from account access.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://console.groq.com/docs/quickstart"
+  },
+  "xai": {
+    "apiKeyUrl": "https://console.x.ai/team/default/api-keys",
+    "signupUrl": "https://console.x.ai",
+    "docsUrl": "https://docs.x.ai/developers/quickstart",
+    "pricingUrl": "https://docs.x.ai/developers/models",
+    "credentialAvailability": "billing_required",
+    "freeAccessStatus": "paid_only",
+    "freeAccessNotes": "Official quickstart requires loading credits.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://docs.x.ai/developers/quickstart"
+  },
+  "cerebras": {
+    "apiKeyUrl": "https://cloud.cerebras.ai",
+    "signupUrl": "https://cloud.cerebras.ai",
+    "docsUrl": "https://inference-docs.cerebras.ai/quickstart",
+    "pricingUrl": "https://inference-docs.cerebras.ai/support/rate-limits",
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "free_tier",
+    "freeAccessNotes": "Free-tier rate limits and model availability apply.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://inference-docs.cerebras.ai/quickstart"
+  },
+  "nvidia": {
+    "apiKeyUrl": "https://build.nvidia.com",
+    "signupUrl": "https://build.nvidia.com",
+    "docsUrl": "https://docs.nvidia.com/rag/latest/api-key.html",
+    "pricingUrl": null,
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "Use a NVIDIA Build inference key, not an NGC registry key. Current free entitlement is not established here.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://docs.nvidia.com/rag/latest/api-key.html"
+  },
+  "mistral": {
+    "apiKeyUrl": "https://console.mistral.ai",
+    "signupUrl": "https://console.mistral.ai",
+    "docsUrl": "https://docs.mistral.ai",
+    "pricingUrl": null,
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "free_mode",
+    "freeAccessNotes": "Studio documents Free mode; paid plans and model eligibility are separate.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://docs.mistral.ai"
+  },
+  "deepseek": {
+    "apiKeyUrl": "https://platform.deepseek.com",
+    "signupUrl": "https://platform.deepseek.com",
+    "docsUrl": "https://api-docs.deepseek.com",
+    "pricingUrl": null,
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "No guaranteed free API access established. Pricing page could not be retrieved in this review.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://api-docs.deepseek.com"
+  },
+  "cohere": {
+    "apiKeyUrl": "https://dashboard.cohere.com",
+    "signupUrl": "https://dashboard.cohere.com",
+    "docsUrl": "https://docs.cohere.com/docs/rate-limits",
+    "pricingUrl": "https://cohere.com/pricing",
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "trial_or_credit_possible",
+    "freeAccessNotes": "Evaluation/trial keys have different limits; production is separate. Native integration is not implemented here.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://docs.cohere.com/docs/rate-limits"
+  },
+  "together": {
+    "apiKeyUrl": "https://api.together.ai/settings/projects/~current/api-keys",
+    "signupUrl": "https://api.together.ai",
+    "docsUrl": "https://docs.together.ai/docs/quickstart",
+    "pricingUrl": "https://docs.together.ai/docs/billing-credits",
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "Credits are documented; no guaranteed free balance established.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://docs.together.ai/docs/quickstart"
+  },
+  "fireworks": {
+    "apiKeyUrl": "https://app.fireworks.ai/settings/users/api-keys",
+    "signupUrl": "https://app.fireworks.ai",
+    "docsUrl": "https://docs.fireworks.ai/getting-started/quickstart",
+    "pricingUrl": "https://fireworks.ai/pricing",
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "Published inference prices apply. Promotional credit is not assumed.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://docs.fireworks.ai/getting-started/quickstart"
+  },
+  "deepinfra": {
+    "apiKeyUrl": "https://deepinfra.com/dash",
+    "signupUrl": "https://deepinfra.com/dash",
+    "docsUrl": "https://docs.deepinfra.com/quickstart",
+    "pricingUrl": "https://deepinfra.com/pricing",
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "Published inference pricing; no guaranteed free tier established.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://docs.deepinfra.com/quickstart"
+  },
+  "huggingface": {
+    "apiKeyUrl": "https://huggingface.co/settings/tokens",
+    "signupUrl": "https://huggingface.co/settings/tokens",
+    "docsUrl": "https://huggingface.co/docs/inference-providers/en/index",
+    "pricingUrl": "https://huggingface.co/docs/inference-providers/en/pricing",
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "trial_or_credit_possible",
+    "freeAccessNotes": "Monthly inference credits are limited; routing and paid usage differ.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://huggingface.co/docs/inference-providers/en/index"
+  },
+  "cloudflare": {
+    "apiKeyUrl": "https://developers.cloudflare.com/workers-ai/get-started/rest-api/",
+    "signupUrl": null,
+    "docsUrl": "https://developers.cloudflare.com/workers-ai/get-started/rest-api/",
+    "pricingUrl": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+    "credentialAvailability": "enterprise_or_cloud_setup",
+    "freeAccessStatus": "free_tier",
+    "freeAccessNotes": "Account ID and scoped API token required. Catalog only in NTK; adapter is not implemented.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://developers.cloudflare.com/workers-ai/get-started/rest-api/"
+  },
+  "replicate": {
+    "apiKeyUrl": "https://replicate.com/account/api-tokens",
+    "signupUrl": "https://replicate.com/account/api-tokens",
+    "docsUrl": "https://replicate.com/docs",
+    "pricingUrl": "https://replicate.com/pricing",
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "Model/hardware pricing applies; catalog only in NTK.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://replicate.com/docs"
+  },
+  "perplexity": {
+    "apiKeyUrl": "https://www.perplexity.ai/account/api",
+    "signupUrl": "https://www.perplexity.ai/account/api",
+    "docsUrl": "https://docs.perplexity.ai/docs/getting-started/overview",
+    "pricingUrl": "https://docs.perplexity.ai/docs/getting-started/pricing",
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "paid_only",
+    "freeAccessNotes": "API pricing is separate from consumer subscriptions.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://docs.perplexity.ai/docs/getting-started/overview"
+  },
+  "moonshot": {
+    "apiKeyUrl": "https://platform.kimi.com/console/api-keys",
+    "signupUrl": "https://platform.kimi.com",
+    "docsUrl": "https://platform.kimi.com/docs/get-api-key",
+    "pricingUrl": null,
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "China Kimi/Moonshot credentials for api.moonshot.cn. International Kimi and consumer subscriptions are separate.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://platform.kimi.com/docs/get-api-key"
+  },
+  "zai": {
+    "apiKeyUrl": "https://open.bigmodel.cn",
+    "signupUrl": "https://open.bigmodel.cn",
+    "docsUrl": "https://docs.bigmodel.cn/cn/guide/start/quick-start",
+    "pricingUrl": null,
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "NTK currently uses the regional BigModel endpoint; international Z.AI credentials may differ. No free claim inferred.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://docs.bigmodel.cn/cn/guide/start/quick-start"
+  },
+  "alibaba": {
+    "apiKeyUrl": "https://www.alibabacloud.com/help/en/model-studio/get-api-key",
+    "signupUrl": null,
+    "docsUrl": "https://www.alibabacloud.com/help/en/model-studio/get-api-key",
+    "pricingUrl": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+    "credentialAvailability": "enterprise_or_cloud_setup",
+    "freeAccessStatus": "trial_or_credit_possible",
+    "freeAccessNotes": "Region-specific Model Studio setup and limited model-specific trial quotas; native integration is not implemented.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/get-api-key"
+  },
+  "siliconflow": {
+    "apiKeyUrl": "https://cloud.siliconflow.cn",
+    "signupUrl": "https://cloud.siliconflow.cn",
+    "docsUrl": "https://docs.siliconflow.cn/docs/userguide/quickstart",
+    "pricingUrl": null,
+    "credentialAvailability": "account_required",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "Use the regional console and check live model prices. No general free guarantee established.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://docs.siliconflow.cn/docs/userguide/quickstart"
+  },
+  "azure-openai": {
+    "apiKeyUrl": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses",
+    "signupUrl": null,
+    "docsUrl": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses",
+    "pricingUrl": null,
+    "credentialAvailability": "enterprise_or_cloud_setup",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "Cloud resource, deployment and credentials required. NTK has a generic deployment path, not full Azure provisioning or identity support.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/responses"
+  },
+  "aws-bedrock": {
+    "apiKeyUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/getting-started.html",
+    "signupUrl": null,
+    "docsUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/getting-started.html",
+    "pricingUrl": "https://aws.amazon.com/bedrock/pricing/",
+    "credentialAvailability": "enterprise_or_cloud_setup",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "AWS account, regional model access and cloud authentication required; not implemented in NTK.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://docs.aws.amazon.com/bedrock/latest/userguide/getting-started.html"
+  },
+  "google-vertex": {
+    "apiKeyUrl": "https://cloud.google.com/vertex-ai/generative-ai/docs/start/quickstarts/quickstart-multimodal",
+    "signupUrl": null,
+    "docsUrl": "https://cloud.google.com/vertex-ai/generative-ai/docs/start/quickstarts/quickstart-multimodal",
+    "pricingUrl": "https://cloud.google.com/vertex-ai/generative-ai/pricing",
+    "credentialAvailability": "enterprise_or_cloud_setup",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "Google Cloud project, region and cloud authentication required; not implemented in NTK.",
+    "verifiedAt": "2026-09-30",
+    "sourceUrl": "https://cloud.google.com/vertex-ai/generative-ai/docs/start/quickstarts/quickstart-multimodal"
+  },
+  "custom-openai": {
+    "apiKeyUrl": null,
+    "signupUrl": null,
+    "docsUrl": null,
+    "pricingUrl": null,
+    "credentialAvailability": "unknown",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "Supply the trusted service owner endpoint and credential. No universal official key page exists.",
+    "verifiedAt": null,
+    "sourceUrl": null
+  },
+  "custom-provider": {
+    "apiKeyUrl": null,
+    "signupUrl": null,
+    "docsUrl": null,
+    "pricingUrl": null,
+    "credentialAvailability": "unknown",
+    "freeAccessStatus": "unknown",
+    "freeAccessNotes": "Provider-specific documentation required. Catalog only; no implemented protocol.",
+    "verifiedAt": null,
+    "sourceUrl": null
+  }
+};

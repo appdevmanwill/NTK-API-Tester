@@ -1,0 +1,20 @@
+V15 immutable exact ZIP proof
+ZIP: C:\Users\NTK\Projects\NTK Projects\NTK API Tester\NTK-API-Tester-Core-Review-v15-openrouter-closure.zip
+SHA256: 5C1EC1553C9A59B1ED22332C759F78C89AC89387A057C92F931E0679C0EB3DD2
+Fresh extraction: C:\Users\NTK\Projects\NTK Projects\NTK API Tester\.agent-work\v15\exact-extract-169a42844d3d404c80d7e9ecc1a5253e
+Live generation: DEFERRED BY PROVIDER RATE LIMIT; exactly one V15 attempt returned HTTP 429.
+Extracted source scan exit: 0
+Archive runtime/secret exclusions: PASS
+LIVE_TEST_RESULTS_OPENROUTER.md included: True
+LIVE_TEST_RESULTS_OPENROUTER_V15.md included: True
+VERIFY_RESULTS.txt included: True
+REVIEW_HANDOFF.md included: True
+docs/OPENROUTER_V15_CONTRACT.md included: True
+docs/evidence/v14/accepted-review/VERIFY_RESULTS.txt included: True
+npm ci exit: 0
+npm run verify exit: 0
+npm audit --omit=dev exit: 0
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because package.json declares its own allowScripts field
+found 0 vulnerabilities
+ZIP hash unchanged after verification: PASS
+{"root":"C:\\Users\\NTK\\Projects\\NTK Projects\\NTK API Tester\\.agent-work\\v15\\exact-extract-169a42844d3d404c80d7e9ecc1a5253e","filesScanned":145,"result":"CLEAN","hits":[]}

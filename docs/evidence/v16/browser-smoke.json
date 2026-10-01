@@ -1,0 +1,12 @@
+{
+  "widths": [
+    1440,
+    390
+  ],
+  "consoleErrors": [],
+  "horizontalOverflow": false,
+  "officialKeyPopup": "Google sign-in for AI Studio",
+  "credentialFieldEmptyAtScreenshot": true,
+  "liveBatchTriggeredOnce": true,
+  "offlineUIRegressionCases": 6
+}
