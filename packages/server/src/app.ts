@@ -54,6 +54,8 @@ export function resolveAllowedOrigins(env: NodeJS.ProcessEnv = process.env): str
 export interface CreateAppOptions {
   /** Injectable verifier so tests can sign tokens with local test keys. */
   firebaseVerifier?: import("./services/firebase-token-verifier.js").FirebaseTokenVerifier;
+  /** Injectable admin-membership checker for tests. */
+  adminChecker?: import("./services/admin-membership.js").AdminMembershipChecker;
 }
 
 export function createApp(env: NodeJS.ProcessEnv = process.env, options: CreateAppOptions = {}): express.Express {
@@ -88,9 +90,13 @@ export function createApp(env: NodeJS.ProcessEnv = process.env, options: CreateA
       allowedHeaders: ["Content-Type", "Authorization"],
     }),
   );
-  // Firebase ID-token verification for hosted-origin traffic (no-op for
-  // local dev/preview origins and non-browser clients — see middleware docs).
-  app.use(requireFirebaseAuthForHosted(env, { verifier: options.firebaseVerifier }));
+  // Firebase ID-token + approved-admin verification for hosted-origin
+  // traffic (no-op for local dev/preview origins and non-browser clients —
+  // see middleware docs).
+  app.use(requireFirebaseAuthForHosted(env, {
+    verifier: options.firebaseVerifier,
+    adminChecker: options.adminChecker,
+  }));
 
   app.use(express.json({ limit: "10mb" }));
 

@@ -116,27 +116,38 @@ Refresh/new tab keep the admin signed in and the role is re-read from
 Firestore (so a newly approved admin enters on next load). Sign-out is
 offered on every gate screen. Emulator-verified.
 
-## Local backend token verification
+## Local backend token verification + approved-admin authorization
 
-`packages/server/src/services/firebase-token-verifier.ts` verifies Firebase
-ID tokens **standards-based** (RS256 against Google's public
-`securetoken@system.gserviceaccount.com` JWK set; issuer/audience/expiry/
-subject checks) — no Admin SDK, no service account, no secrets, fully
-Spark-compatible. The client attaches `Authorization: Bearer <ID token>` to
-every API call in hosted mode.
+Two INDEPENDENT backend layers protect hosted-origin API requests:
 
-`packages/server/src/middleware/require-firebase-auth.ts` enforces it for
-requests whose `Origin` is a Firebase Hosting origin (always) or for ALL
-requests when `NTK_REQUIRE_FIREBASE_AUTH=true`. Vite dev/preview origins and
-non-browser (origin-less) clients keep the existing local trust model, so
-existing automated tests are unaffected. Verification failures fail closed
-(401 / 503).
+1. **Identity** — `packages/server/src/services/firebase-token-verifier.ts`
+   verifies Firebase ID tokens standards-based (RS256 against Google's public
+   `securetoken@system.gserviceaccount.com` JWK set; issuer/audience/expiry/
+   subject checks). No Admin SDK, no service account, no secrets, fully
+   Spark-compatible.
+2. **Authorization** — `packages/server/src/services/admin-membership.ts`
+   reads the caller's own `admins/{uid}` document through the Firestore REST
+   API **with the caller's ID token**, so the production Firestore Security
+   Rules participate directly in the decision (`allow get: if
+   request.auth.uid == uid || isAdmin()`). Pending/rejected/unknown users
+   have no admins record → NOT_FOUND → denied. No Admin SDK or billing.
 
-Note: the middleware verifies *a valid authenticated Google identity of this
-project*. ADMIN-status enforcement lives in the Firestore rules + gate; full
-server-side admin lookup would need the Admin SDK (optional future
-enhancement, still Spark-compatible if a local service-account file is used,
-kept gitignored).
+Result matrix for hosted-origin requests: no token → **401**; invalid/expired
+token → **401**; valid Firebase identity without an approved `admins/{uid}`
+record (pending, rejected, unknown) → **403**; approved admin → **allowed**;
+any verification infrastructure failure (network, unexpected Firestore
+status) → **503, fail closed**. Positive admin results are cached 5 minutes
+(quota discipline); negatives are never cached, so approvals take effect on
+the user's next request.
+
+The client attaches `Authorization: Bearer <ID token>` to every API call in
+hosted mode. `requireFirebaseAuthForHosted` applies both layers to requests
+whose `Origin` is a Firebase Hosting origin (always) or to ALL requests when
+`NTK_REQUIRE_FIREBASE_AUTH=true`. Vite dev/preview origins and non-browser
+(origin-less) clients keep the existing local trust model, so existing
+automated tests are unaffected. Frontend AuthGate and backend enforcement
+are fully independent layers — a direct API call cannot bypass approval,
+and the frontend cannot grant what the backend denies.
 
 ## Hosted → local architecture (unchanged from previous stage)
 
@@ -148,16 +159,35 @@ true` only for allowlisted origins), and now the Bearer ID token. CSRF-safe
 
 ## Testing
 
-| Suite | Command | Result |
+Exact counts from test-runner output (this stage, branch
+`firebase-spark-access-control` after backend admin enforcement):
+
+| Suite | Command | Tests |
 |---|---|---|
 | Typecheck (all packages) | `npm run typecheck:all` | 0 errors |
-| Server unit (incl. 22 new token-middleware tests + updated CORS) | `npm run test:unit` | 261 passed |
 | Shared | `npm run test:shared` | 24 passed |
+| Server unit (incl. token + admin-membership middleware tests) | `npm run test:unit` | 267 passed |
 | Client unit (access decisions) | `npm run test:client` | 10 passed |
-| Integration | `npm run test:integration` | 5 files passed |
+| Integration | `npm run test:integration` | 64 passed |
 | Migration | `npm run test:migration` | 25 passed |
-| **Access-control emulator suite** (real SDK + real rules) | `npm run test:access` | 10 passed |
+| Access-control + backend-authorization emulator suites (real SDK + real rules) | `npm run test:access` | 21 passed |
 | Responsive (local mode, unchanged UI) | `npm run test:responsive` | 306 passed |
+
+**Unique total: 717 automated checks** (suites run disjoint files through
+separate runners; no test is counted twice).
+
+Coverage highlights beyond the table: the emulator backend-authorization
+suite drives the REAL middleware with a REAL Firestore REST admin lookup
+against the loaded rules — 401 (no/invalid/wrong-project token), 403
+(pending, rejected, no-record identities), 200 (approved admin, verified uid
+attached), 503 fail-closed on unreachable Firestore, approval unlocking the
+backend for a formerly pending user, and direct-API bypass denial. The
+identity layer's RS256 signature/claim checks are unit-tested with real
+locally generated keys.
+
+(A previous revision of this document claimed "358 automated checks"; that
+figure was arithmetically wrong. The numbers above are taken directly from
+runner output.)
 
 Emulator suite covers: empty-system bootstrap; second user cannot bootstrap
 (transaction, direct write, and marker forgery all rejected); pending user
@@ -175,18 +205,19 @@ web config (`AIza…`) present; no provider keys, tokens, or key material.
 
 ## Known limitations
 
-1. **Not deployed.** Hosting still serves the previous stage's bundle; these
-   changes go live at the next authorized deploy (rules deploy included).
-2. AuthGate/AdminAccess screens are hosted-only, so Playwright local-mode
-   specs cannot exercise them; they are covered by the emulator suite and
-   will be verified live at deploy time.
-3. Concurrent-first-login atomicity is guaranteed by Firestore transaction
+1. AuthGate/AdminAccess screens are hosted-only, so Playwright local-mode
+   specs cannot exercise them; they are covered by the emulator suites and
+   verified live against the deployed Hosting URL.
+2. Concurrent-first-login atomicity is guaranteed by Firestore transaction
    semantics + rules; the emulator suite verifies the sequential equivalent
    (true multi-client racing is a server-side property).
-4. Server-side token verification confirms identity, not admin status
-   (documented above).
-5. A rejected user re-applying via a crafted client can re-enter the pending
+3. Server-side admin verification confirms `admins/{uid}` exists and was
+   created under the rules (bootstrap/approval paths only). There is no
+   admin-removal path in v1; removing an admin would require a rules change.
+4. A rejected user re-applying via a crafted client can re-enter the pending
    queue; an admin must still approve them (no privilege gained).
+5. Positive admin verifications are cached 5 minutes server-side; a rules
+   change revoking admin status would take up to that long to propagate.
 
 ## Spark-only policy
 
