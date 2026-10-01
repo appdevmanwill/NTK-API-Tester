@@ -12,13 +12,13 @@
 
 const FIREBASE_HOSTING_SUFFIXES = [".web.app", ".firebaseapp.com"] as const;
 
-/** Default loopback root of the local Express backend (server default PORT). */
-export const LOCAL_API_ROOT = "http://127.0.0.1:3001";
+/** Default loopback API base of the local Express backend (includes /api). */
+export const LOCAL_API_ROOT = "http://127.0.0.1:3001/api";
 
 /**
- * localStorage key allowing a non-default local backend root (e.g. a different
- * port). It stores a URL only — never a credential — and can be cleared from
- * Settings.
+ * localStorage key allowing a non-default local backend API base (e.g. a
+ * different port). It stores a URL only — never a credential — and can be
+ * cleared from Settings.
  */
 export const LOCAL_API_OVERRIDE_KEY = "ntk-local-api-base";
 
@@ -43,15 +43,16 @@ function stripTrailingSlashes(url: string): string {
 /**
  * Resolve the base URL for all `/api` requests:
  * 1. explicit build-time override (VITE_API_BASE) wins;
- * 2. on Firebase Hosting, the local Windows backend over loopback;
+ * 2. on Firebase Hosting, the local Windows backend over loopback (the base
+ *    INCLUDES the /api prefix — server routes mount under /api);
  * 3. otherwise, same-origin `/api` (Vite proxy in dev, preview server in test).
  */
-export function resolveApiBase(): string {
+export function resolveApiBase(hostname: string = window.location.hostname): string {
   const configured = import.meta.env.VITE_API_BASE;
   if (typeof configured === "string" && configured.trim().length > 0) {
     return stripTrailingSlashes(configured.trim());
   }
-  if (isHostedDeployment()) {
+  if (isHostedDeployment(hostname)) {
     const override = readLocalApiOverride();
     if (override && override.trim().length > 0) {
       return stripTrailingSlashes(override.trim());

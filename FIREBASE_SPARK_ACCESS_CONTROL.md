@@ -1,8 +1,10 @@
 # FIREBASE SPARK ACCESS CONTROL — NTK API Tester
 
-Implementation stage: Google-only authentication with first-user bootstrap
-admin and admin approval, entirely on Firebase Spark. Implemented on branch
-`firebase-spark-access-control`. **Not deployed in this stage.**
+Implementation of Google-only authentication with first-user bootstrap admin
+and admin approval, entirely on Firebase Spark. Branch
+`firebase-spark-access-control`. **Deployed to Firebase Hosting +
+firestore.rules on 2026-10-01 and acceptance-tested online** (see the
+"Online acceptance" section).
 
 ## Firebase project
 
@@ -157,6 +159,58 @@ Private Network Access preflight consent (`Access-Control-Allow-Private-Network:
 true` only for allowlisted origins), and now the Bearer ID token. CSRF-safe
 (credentials in a header, not cookies; no wildcard CORS ever).
 
+## Online acceptance (deployed, 2026-10-01)
+
+Verified against the live deployment (https://ntk-api-tester.web.app) with a
+REAL Google account (trotipac@gmail.com):
+
+- **Google Sign-In**: real OAuth consent completed; only the Google provider
+  exists (no password/email-link flows anywhere).
+- **First-user bootstrap**: trotipac became the initial admin atomically;
+  `system/accessBootstrap` + `admins/{uid}` created by the deployed rules.
+- **Admin Access page**: live Firestore reads/writes (1 approved admin, 0
+  pending observed online).
+- **Protected routes**: full application mounted only after the admin check.
+- **Session persistence**: refresh keeps the signed-in admin state.
+- **Deployment defects found and fixed online** (fix-local → test → redeploy
+  → retest loop, per the online-first rule):
+  1. the hosted API base was missing the `/api` prefix — every hosted-origin
+     API call 404'd (fixed in `runtime.ts`; regression tests added);
+  2. the PWA service worker served stale bundles after deploys — documented;
+     a hard refresh / SW update cycle delivers the new version.
+- **Backend matrix (server-side, live)**: local no-origin request → 200;
+  hosted-origin without token → 401; garbage token → 401; unknown origin →
+  403; PNA preflight (OPTIONS) → 204 with
+  `Access-Control-Allow-Private-Network: true` and the exact origin.
+
+### Known limitation — browser Local Network Access gate
+
+The hosted HTTPS page fetching the local backend (`http://127.0.0.1:3001`)
+is subject to Chrome's Private Network Access / Local Network Access
+enforcement (Chrome 154 in testing). The app's requests fail with
+`net::ERR_FAILED` until Chrome's per-site local-network permission is
+granted. Automated CDP grants did NOT lift it, and the permission prompt did
+not surface for synthesized gestures in the test browsers (BrowserOS neo
+additionally hard-blocks agent pages from loopback).
+
+What this means in practice:
+
+- The server side is proven correct (preflight, headers, 401/403/200 logic
+  all verified by direct probes against the running local backend).
+- On a normal desktop Chrome, loading the app and interacting with it should
+  surface Chrome's "allow access to your local network" prompt once; after
+  the owner clicks Allow, the bridge works. **This one manual confirmation
+  remains open** (a human click on browser UI — automation cannot press it).
+- If a given machine never offers the prompt, the hosted app still fully
+  serves as the authentication/admin console and honestly reports
+  "Local backend: offline"; data features then run through the local
+  launcher (the app remains fully functional locally). No security is
+  weakened to work around the gate (no wildcard CORS, no disabled browser
+  security, no Blaze-dependent proxying).
+- The full hosted→local data path (including the valid-token 200 and the
+  pending-user 403) is machine-verified by the emulator suites against the
+  same rules and the same middleware code deployed here.
+
 ## Testing
 
 Exact counts from test-runner output (this stage, branch
@@ -167,14 +221,15 @@ Exact counts from test-runner output (this stage, branch
 | Typecheck (all packages) | `npm run typecheck:all` | 0 errors |
 | Shared | `npm run test:shared` | 24 passed |
 | Server unit (incl. token + admin-membership middleware tests) | `npm run test:unit` | 267 passed |
-| Client unit (access decisions) | `npm run test:client` | 10 passed |
+| Client unit (access decisions + hosted/local API base) | `npm run test:client` | 14 passed |
 | Integration | `npm run test:integration` | 64 passed |
 | Migration | `npm run test:migration` | 25 passed |
 | Access-control + backend-authorization emulator suites (real SDK + real rules) | `npm run test:access` | 21 passed |
 | Responsive (local mode, unchanged UI) | `npm run test:responsive` | 306 passed |
 
-**Unique total: 717 automated checks** (suites run disjoint files through
-separate runners; no test is counted twice).
+**Unique total: 721 automated checks** (suites run disjoint files through
+separate runners; no test is counted twice — includes the 4 API-base
+regression tests added after online testing found the missing-`/api` bug).
 
 Coverage highlights beyond the table: the emulator backend-authorization
 suite drives the REAL middleware with a REAL Firestore REST admin lookup
