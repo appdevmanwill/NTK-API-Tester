@@ -350,23 +350,37 @@ the same rules and the same middleware deployed here.
 
 ## Testing
 
-Exact counts from test-runner output (this stage, branch
-`firebase-spark-access-control` after backend admin enforcement):
+Exact counts from test-runner output (completion pass — roles, notifications,
+profile/avatar, sidebar, PWA — branch `firebase-spark-access-control`):
 
 | Suite | Command | Tests |
 |---|---|---|
 | Typecheck (all packages) | `npm run typecheck:all` | 0 errors |
 | Shared | `npm run test:shared` | 24 passed |
 | Server unit (incl. token + admin-membership middleware tests) | `npm run test:unit` | 267 passed |
-| Client unit (access decisions + hosted/local API base) | `npm run test:client` | 14 passed |
+| Client unit (access decisions, role model, avatar validation, API base) | `npm run test:client` | 28 passed |
 | Integration | `npm run test:integration` | 64 passed |
 | Migration | `npm run test:migration` | 25 passed |
-| Access-control + backend-authorization emulator suites (real SDK + real rules) | `npm run test:access` | 21 passed |
-| Responsive (local mode, unchanged UI) | `npm run test:responsive` | 306 passed |
+| Access-control + backend-authorization emulator suites (real SDK + real rules) | `npm run test:access` | 34 passed |
+| Responsive (incl. sidebar promo-removal + full-menu-fit + drawer tests) | `npm run test:responsive` | 311 passed |
+| Onboarding | `npm run test:onboarding` | 8 passed |
 
-**Unique total: 721 automated checks** (suites run disjoint files through
-separate runners; no test is counted twice — includes the 4 API-base
-regression tests added after online testing found the missing-`/api` bug).
+**Unique total: 761 automated checks** (suites run disjoint files through
+separate runners; no test is counted twice).
+
+New coverage in this pass: the full role matrix (bootstrap→super_admin,
+legacy inference, approval pins admin, super promotes, plain admin cannot
+promote, no self-promotion, pending/rejected cannot promote, initial Super
+Admin cannot be demoted, eligible demotion, malformed roles rejected, role
+smuggling rejected, roles persist after refresh), the legacy migration
+(idempotent, plain-admin rejected, no lockout window before materialization),
+profile documents (owner-write only, oversized/malformed avatars rejected,
+admin read for avatar resolution), notification badge data source (exact
+pending counts through approve/reject), and the sidebar regressions (promo
+text absent, full menu top-to-bottom at xl, internal scroll on short
+viewports, mobile drawer complete). Emulator identities use Auth-emulator
+email/password accounts purely as uid holders; production sign-in remains
+Google-only.
 
 Coverage highlights beyond the table: the emulator backend-authorization
 suite drives the REAL middleware with a REAL Firestore REST admin lookup
@@ -394,6 +408,54 @@ enforced by the real project configuration).
 
 Secret scan of the built bundle and all new sources: only the public Firebase
 web config (`AIza…`) present; no provider keys, tokens, or key material.
+
+## Online acceptance — completion pass (deployed 2026-10-01, roles build)
+
+Deployed from `firebase-spark-access-control` (build stamped
+**10/1/2026, 8:40:24 PM**, verified live in the deployed My Profile footer —
+proving the tested page ran the newest bundle). All testing through
+https://ntk-api-tester.web.app with BrowserOS Neo, real Google sessions:
+
+- **Legacy production migration:** with NO data writes, the two existing
+  production records resolved correctly on first load — trotipac (bootstrap
+  uid) as **Initial Super Admin**, feaiccws as **Admin** — exactly the
+  derived-first design; no lockout, no re-registration.
+- **Session A (trotipac):** "Role: Initial Super Admin" chip with no demote
+  control anywhere; notification bell opens with "No pending access
+  requests." (0-pending = no badge); profile dropdown shows identity, role,
+  My Profile / Change Avatar / Manage Google Account / Sign Out; Dashboard
+  Access Management counts live (Pending 0, Admins 1, Super Admins 1,
+  Approved 2).
+- **Session B (feaiccws) as plain Admin:** "you / Role: Admin" with NO
+  promotion controls rendered (and rules + service block crafted writes —
+  emulator-verified).
+- **Live promotion:** Session A clicked Promote → confirmation dialog
+  ("Promote Futureeternal AI to Super Admin? Super Admins can manage
+  administrator roles and access approvals.") → confirmed → Admin Access
+  moved feaiccws to Super Admins (2) / Admins (0), Dashboard counts updated
+  automatically via the listener, Session B's profile chip and Admin Access
+  showed **Super Admin** after refresh, with permission propagation.
+- **Custom avatar:** harmless local test PNG uploaded through My Profile →
+  client pipeline persisted a WebP data URL → header avatar updated LIVE in
+  the same session, **persisted after reload**, and Admin Access in the
+  OTHER session resolved the same custom avatar (trotipac still showing his
+  Google photo — priority order confirmed).
+- **Backend status wording (signed out):** reachable-but-unauthenticated →
+  "Local backend: ready — connects after you sign in"; true unreachable
+  (via the app's own local-API override to a dead port, then cleared) →
+  "Local backend: offline — start NTK API Tester on this computer".
+- **Sidebar:** promotional block gone everywhere (also the Dashboard hero
+  watermark), full menu top-to-bottom (dev-mode regression tests + live).
+- **Not live-tested (no third real Google account exists in the BrowserOS
+  Neo profiles — the chooser offers only feaiccws):** a third account
+  producing a live PENDING notification (badge increase, dropdown row) and
+  a second promote/demote round-trip by Session B. Both are covered by the
+  emulator suites against the same rules; the bell's 0-pending rendering
+  and dropdown were verified live. No fake production identity was created,
+  per policy.
+
+Firebase remained **Spark** throughout ("Billing plan: Spark" console-
+verified after deploy; no billing-required service touched).
 
 ## Known limitations
 
