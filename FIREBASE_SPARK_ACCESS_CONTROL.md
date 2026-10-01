@@ -37,11 +37,11 @@ through the Firebase Console.
 
 ### First-user bootstrap (atomic)
 
-The first Google user to sign in becomes the INITIAL ADMIN. The claim is one
-Firestore transaction writing both `system/accessBootstrap`
-(`initialAdminUid`) and the creator's `admins/{uid}` record. Security rules
-tie the two writes together with `getAfter()` and only allow this while no
-bootstrap exists, so:
+The first Google user to sign in becomes the INITIAL SUPER ADMIN. The claim
+is one Firestore transaction writing both `system/accessBootstrap`
+(`initialAdminUid`) and the creator's `admins/{uid}` record with
+`role: 'super_admin'`. Security rules tie the two writes together with
+`getAfter()` and only allow this while no bootstrap exists, so:
 
 - a non-atomic self-promotion (admin record alone) is rejected;
 - a second user attempting the bootstrap after the first commit is rejected
@@ -307,7 +307,9 @@ REAL Google account (trotipac@gmail.com):
 
 - **Google Sign-In**: real OAuth consent completed; only the Google provider
   exists (no password/email-link flows anywhere).
-- **First-user bootstrap**: trotipac became the initial admin atomically;
+- **First-user bootstrap**: trotipac became the initial Super Admin
+  atomically (the bootstrap account, now permanently protected under the
+  role model);
   `system/accessBootstrap` + `admins/{uid}` created by the deployed rules.
 - **Admin Access page**: live Firestore reads/writes (1 approved admin, 0
   pending observed online).
