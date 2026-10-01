@@ -2,8 +2,9 @@
 import { Outlet, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Key, Server, Box, GitCompare, BarChart3,
-  History, FolderOpen, Settings, Plus, Play, Search, Bell, X, Menu
+  History, FolderOpen, Settings, Plus, Play, Search, Bell, X, Menu, ShieldCheck
 } from "lucide-react";
+import { isHostedDeployment } from "../lib/runtime";
 
 const allNavItems = [
   { to: "/", icon: LayoutDashboard, label: "Dashboard" },
@@ -17,8 +18,13 @@ const allNavItems = [
   { to: "/settings", icon: Settings, label: "Settings" },
 ];
 
+// The Admin Access screen exists only in the hosted (authenticated) deployment.
+const hostedNavItems = isHostedDeployment()
+  ? [{ to: "/admin-access", icon: ShieldCheck, label: "Admin Access" }]
+  : [];
+
 const bottomNavItems = allNavItems.slice(0, 4);
-const moreNavItems = allNavItems.slice(4);
+const moreNavItems = [...allNavItems.slice(4), ...hostedNavItems];
 
 export default function Layout() {
   const [moreOpen, setMoreOpen] = useState(false);
@@ -103,7 +109,7 @@ export default function Layout() {
           </div>
         </div>
         <nav className="flex-1 space-y-1 p-3 overflow-y-auto">
-          {allNavItems.map(({ to, icon: Icon, label }) => (
+          {[...allNavItems, ...hostedNavItems].map(({ to, icon: Icon, label }) => (
             <NavLink
               key={to}
               to={to}

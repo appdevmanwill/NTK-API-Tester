@@ -1,0 +1,111 @@
+rules_version = '2';
+
+// NTK API Tester — Firebase Spark access-control rules (Google sign-in,
+// first-user bootstrap admin, admin approval flow).
+//
+// These rules are the authorization boundary, independent of the frontend:
+//   - unauthenticated callers get nothing;
+//   - authenticated-but-unapproved users may only create/read their OWN
+//     pendingAccess request;
+//   - only existing approved admins see requests/admins and approve/reject;
+//   - the initial-admin bootstrap happens exactly once, atomically: the
+//     creator must write system/accessBootstrap AND their own admins record
+//     in one transaction (getAfter ties them together), and only while no
+//     bootstrap exists.
+// No rule uses `allow read, write: if true`. Documents hold safe identity
+// metadata only — never tokens, passwords, or provider credentials.
+
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(db)/documents/admins/$(request.auth.uid));
+    }
+
+    // ---- Bootstrap marker -------------------------------------------------
+    // Created once, with the initial admin, in the same transaction.
+    match /system/accessBootstrap {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.initialized == true
+        && request.resource.data.initialAdminUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['initialized', 'initialAdminUid', 'createdAt'])
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(db)/documents/admins/$(request.auth.uid)).data.status == 'approved';
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // ---- Approved admins --------------------------------------------------
+    match /admins/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(
+             ['uid', 'email', 'displayName', 'photoURL', 'status', 'approvedAt', 'approvedBy', 'createdAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.status == 'approved'
+        && request.resource.data.createdAt == request.time
+        && (
+          // Initial bootstrap: only while no bootstrap/admin exists; the same
+          // transaction must create the bootstrap marker naming this user.
+          (
+            !exists(/databases/$(db)/documents/system/accessBootstrap)
+            && !exists(/databases/$(db)/documents/admins/$(request.auth.uid))
+            && uid == request.auth.uid
+            && request.resource.data.approvedBy == 'bootstrap'
+            && getAfter(/databases/$(db)/documents/system/accessBootstrap).data.initialized == true
+            && getAfter(/databases/$(db)/documents/system/accessBootstrap).data.initialAdminUid == request.auth.uid
+          )
+          ||
+          // Approval path: an existing admin approves a user who has a
+          // pending request; the admin signs the record with their own uid.
+          (
+            isAdmin()
+            && request.resource.data.approvedBy == request.auth.uid
+            && exists(/databases/$(db)/documents/pendingAccess/$(uid))
+          )
+        );
+      // Admin records are immutable once created (create-only lifecycle).
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // ---- Pending access requests ------------------------------------------
+    match /pendingAccess/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'status', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      // Requests are never edited in place: admins approve (delete) or
+      // reject (delete + rejectedAccess record) them.
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // ---- Rejected requests -------------------------------------------------
+    match /rejectedAccess/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'displayName', 'photoURL', 'status', 'rejectedBy', 'createdAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.status == 'rejected'
+        && request.resource.data.rejectedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // Everything else is denied by default (no catch-all match).
+  }
+}

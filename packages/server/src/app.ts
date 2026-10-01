@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { requireFirebaseAuthForHosted } from "./middleware/require-firebase-auth.js";
 import { keysRouter } from "./routes/keys.js";
 import { providersRouter } from "./routes/providers.js";
 import { modelsRouter } from "./routes/models.js";
@@ -50,7 +51,12 @@ export function resolveAllowedOrigins(env: NodeJS.ProcessEnv = process.env): str
  * identical to the production server; tests use this to inspect middleware
  * (CORS, error handling) directly.
  */
-export function createApp(env: NodeJS.ProcessEnv = process.env): express.Express {
+export interface CreateAppOptions {
+  /** Injectable verifier so tests can sign tokens with local test keys. */
+  firebaseVerifier?: import("./services/firebase-token-verifier.js").FirebaseTokenVerifier;
+}
+
+export function createApp(env: NodeJS.ProcessEnv = process.env, options: CreateAppOptions = {}): express.Express {
   const app = express();
   const allowedOrigins = resolveAllowedOrigins(env);
 
@@ -82,6 +88,10 @@ export function createApp(env: NodeJS.ProcessEnv = process.env): express.Express
       allowedHeaders: ["Content-Type", "Authorization"],
     }),
   );
+  // Firebase ID-token verification for hosted-origin traffic (no-op for
+  // local dev/preview origins and non-browser clients — see middleware docs).
+  app.use(requireFirebaseAuthForHosted(env, { verifier: options.firebaseVerifier }));
+
   app.use(express.json({ limit: "10mb" }));
 
   // Mount routes

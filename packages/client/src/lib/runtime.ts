@@ -60,3 +60,28 @@ export function resolveApiBase(): string {
   }
   return "/api";
 }
+
+/**
+ * Bearer-token provider for API requests. In hosted mode the AuthGate
+ * registers a provider that returns the current Firebase ID token (fresh via
+ * getIdToken, which caches internally); the local backend verifies it.
+ * Local dev mode registers nothing and sends no Authorization header.
+ */
+type ApiTokenProvider = () => Promise<string | null>;
+
+let apiTokenProvider: ApiTokenProvider | null = null;
+
+export function setApiTokenProvider(provider: ApiTokenProvider | null): void {
+  apiTokenProvider = provider;
+}
+
+export async function getApiToken(): Promise<string | null> {
+  if (!apiTokenProvider) return null;
+  try {
+    return await apiTokenProvider();
+  } catch {
+    // Signed out or token unavailable — the request proceeds unauthenticated
+    // and the backend's verifier rejects it if it was required.
+    return null;
+  }
+}
