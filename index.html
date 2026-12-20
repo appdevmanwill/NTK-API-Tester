@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="Try NTK API Tester with sample results. No API key or provider account needed.">
+<link rel="icon" href="./icon.png" type="image/png">
+<link rel="stylesheet" href="./demo.css">
+<title>NTK API Tester – Public Demo</title>
+<script defer src="./demo.js"></script>
+</head>
+<body>
+<header><a href="./" class="brand"><img src="./icon.png" width="44" height="44" alt="">NTK API Tester</a><span class="tag">Public demo</span></header>
+<main>
+<section class="hero" aria-labelledby="welcome">
+  <div><p class="label">No key needed</p><h1 id="welcome">Know which APIs work.</h1><p>Try the same connection results you would see in NTK API Tester, using sample data. Nothing is sent to a provider and no credits are used.</p></div>
+  <img class="hero-icon" src="./icon.png" alt="">
+</section>
+<section class="card" aria-labelledby="practice">
+  <h2 id="practice">Run a practice test</h2>
+  <p>Choose a sample situation to see what the tester would tell you next.</p>
+  <label for="scenario">Sample connection</label>
+  <div class="controls"><select id="scenario"><option value="working">Connection works</option><option value="rejected">Key rejected</option><option value="limited">Too many requests</option></select>
+  <button type="button" id="run">Run sample test</button></div>
+  <div class="result" role="status" id="result" hidden><strong id="result-title"></strong><p id="result-text"></p></div>
+</section>
+<section class="card" aria-labelledby="private-app">
+  <h2 id="private-app">Using a real key?</h2>
+  <p>This public demo does not accept keys. The private tester runs on your own computer.</p>
+  <a href="https://github.com/appdevmanwill/NTK-API-Tester">Open the NTK API Tester project</a>
+</section>
+</main>
+</body>
+</html>
