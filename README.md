@@ -1,5 +1,11 @@
 # NTK API Tester v1.0
 
+## Standalone native apps
+
+The native preview runs without the website, Firebase, or an NTK account. Use the [download page](https://appdevmanwill.github.io/NTK-API-Tester/#downloads) for Android, Linux, and Windows or follow [the native build instructions](native/README.md) to build it yourself. The hosted web demo remains sample-only: do not enter real keys there. The older web/server edition is separate.
+
+
+
 Test, compare and manage AI API credentials locally. The 28-provider registry includes implemented adapters, compatible integrations and clearly labeled setup/catalog entries. Future credentials can be added without changing source code when their provider protocol is already implemented.
 
 ## Quick start on Windows

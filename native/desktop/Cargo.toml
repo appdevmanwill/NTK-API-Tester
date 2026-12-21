@@ -1,0 +1,31 @@
+[package]
+name = "ntk-api-tester-desktop-preview"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ntk-tester-core = { path = "../core" }
+slint = { version = "=1.19.1", default-features = false, features = ["std", "backend-winit", "renderer-software", "compat-1-2", "accessibility"] }
+reqwest = { version = "=0.12.28", default-features = false, features = ["blocking", "native-tls"] }
+serde_json = "1"
+zeroize = "1.8"
+
+aes-gcm = { version = "0.10.3", features = ["zeroize"] }
+ntk-backup-kdf = { path = "kdf" }
+getrandom = "0.4.4"
+
+[target.'cfg(windows)'.dependencies]
+rfd = { version = "0.15.4", default-features = false }
+windows-sys = { version = "0.52", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
+
+[profile.dev.package.ntk-backup-kdf]
+opt-level = 3
+[profile.dev.package.pbkdf2]
+opt-level = 3
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.hmac]
+opt-level = 3
+[profile.dev.package.digest]
+opt-level = 3

@@ -1,0 +1,369 @@
+import { Button, CheckBox, ComboBox, LineEdit, ListView, VerticalBox, HorizontalBox, Palette } from "std-widgets.slint";
+export struct KeyRow { id: int, caption: string, supported: bool }
+
+component NavItem inherits Rectangle {
+    in property <string> label;
+    in property <string> symbol;
+    in property <bool> selected;
+    callback activate();
+    height: 38px;
+    border-radius: 8px;
+    background: selected ? #c6f579 : hit.has-hover ? #1b4639 : #12332b;
+    accessible-role: button;
+    accessible-label: label;
+    accessible-action-default => { root.activate(); }
+    focus := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == " ") { root.activate(); return accept; }
+            return reject;
+        }
+    }
+    border-width: focus.has-focus ? 2px : 0px;
+    border-color: #c6f579;
+    hit := TouchArea { clicked => { focus.focus(); root.activate(); } }
+    Text { x: 13px; width: 23px; height: parent.height; text: symbol; color: selected ? #193329 : #b2dbca; vertical-alignment: center; font-size: 13px; }
+    Text { x: 43px; width: parent.width - 51px; height: parent.height; text: label; color: selected ? #193329 : #f1fbf5; vertical-alignment: center; font-size: 13px; font-weight: 650; }
+}
+
+component SectionName inherits Text {
+    color: #afcbbc;
+    font-size: 10px;
+    font-weight: 700;
+    height: 23px;
+    vertical-alignment: center;
+}
+
+component StatCard inherits Rectangle {
+    in property <string> label;
+    in property <string> value;
+    in property <color> surface;
+    in property <color> ink;
+    in property <color> muted;
+    in property <color> outline;
+    height: 78px;
+    horizontal-stretch: 1;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: outline;
+    background: surface;
+    VerticalBox {
+        padding: 12px;
+        spacing: 3px;
+        Text { text: root.value; font-size: 23px; font-weight: 760; color: root.ink; }
+        Text { text: root.label; color: root.muted; font-size: 12px; }
+    }
+}
+
+export component TesterPreview inherits Window {
+    title: "NTK API Tester";
+    preferred-width: 1060px;
+    preferred-height: 740px;
+    min-width: 720px;
+    min-height: 650px;
+    in property <[string]> projects;
+    in property <[string]> history;
+    in property <[KeyRow]> keys;
+    in property <[string]> models;
+    in property <int> practice-count;
+    in property <int> connection-count;
+    in property <string> live-result: "";
+    in property <string> vault-status: "";
+    in property <bool> busy;
+    in-out property <int> delete-id: -1;
+    in property <string> status: "";
+    in property <string> result: "";
+    in property <bool> dark: appearance == "dark" || (appearance == "system" && Palette.color-scheme == ColorScheme.dark);
+    in property <string> appearance: "system";
+    in property <string> backup-status: "";
+    in property <int> restore-stage: 0;
+    in property <bool> transfer-busy: false;
+    in-out property <bool> export-plain: false;
+    in-out property <bool> allow-readable: false;
+    in-out property <bool> show-password: false;
+    in-out property <bool> show-confirmation: false;
+    in-out property <bool> show-restore-password: false;
+    in-out property <int> page: 0;
+    in property <[string]> page-names: ["Dashboard","API Keys","Providers","Models","Compare","Usage","History","Projects","Settings"];
+    private property <color> paper: dark ? #0c1d17 : #f3f8f4;
+    private property <color> surface: dark ? #142820 : #ffffff;
+    private property <color> ink: dark ? #f1fbf5 : #172e25;
+    private property <color> muted: dark ? #b6cfc2 : #4a695b;
+    private property <color> outline: dark ? #2e4b3e : #d5e5da;
+    background: paper;
+    callback save-project(string, string);
+    callback run-practice(string);
+    callback set-theme(string);
+    callback create-backup(bool, bool, string, string);
+    callback open-backup();
+    callback restore-backup(string, bool);
+    callback discard-backup();
+    callback save-key(string, string, string);
+    callback test-key(int);
+    callback remove-key(int);
+
+    HorizontalLayout {
+        spacing: 0px;
+        Rectangle {
+            width: 218px;
+            background: #12332b;
+            VerticalLayout {
+                padding: 14px;
+                spacing: 3px;
+                Rectangle {
+                    height: 57px;
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Rectangle {
+                            width: 37px;
+                            Image {
+                                source: @image-url("../../assets/ntk-emerald-key.png");
+                                width: 33px; height: 33px; y: 10px;
+                                image-fit: contain;
+                            }
+                        }
+                        Text { text: "NTK API Tester"; color: #f1fbf5; font-size: 17px; font-weight: 760; vertical-alignment: center; }
+                    }
+                }
+                SectionName { text: "SETUP"; }
+                NavItem { label: "Dashboard"; symbol: "◈"; selected: root.page == 0; activate => {root.page = 0;} }
+                NavItem { label: "API Keys"; symbol: "◇"; selected: root.page == 1; activate => {root.page = 1;} }
+                NavItem { label: "Providers"; symbol: "▤"; selected: root.page == 2; activate => {root.page = 2;} }
+                SectionName { text: "RESULTS & TOOLS"; }
+                NavItem { label: "Models"; symbol: "▣"; selected: root.page == 3; activate => {root.page = 3;} }
+                NavItem { label: "Compare"; symbol: "⇄"; selected: root.page == 4; activate => {root.page = 4;} }
+                NavItem { label: "Usage"; symbol: "▥"; selected: root.page == 5; activate => {root.page = 5;} }
+                NavItem { label: "History"; symbol: "◷"; selected: root.page == 6; activate => {root.page = 6;} }
+                SectionName { text: "MANAGE"; }
+                NavItem { label: "Projects"; symbol: "▱"; selected: root.page == 7; activate => {root.page = 7;} }
+                NavItem { label: "Settings"; symbol: "⚙"; selected: root.page == 8; activate => {root.page = 8;} }
+                Rectangle { vertical-stretch: 1; }
+                Text { text: "NATIVE PREVIEW"; color: #a5c8b5; font-size: 10px; height: 28px; vertical-alignment: center; }
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 0px;
+            Rectangle {
+                height: 56px;
+                background: root.surface;
+                border-width: 1px;
+                border-color: root.outline;
+                VerticalLayout {
+                    padding-left: 24px;
+                    Text { text: "Workspace  ›  " + root.page-names[root.page]; color: root.muted; vertical-alignment: center; font-size: 13px; }
+                }
+            }
+            VerticalLayout {
+                padding: 24px;
+                spacing: 12px;
+                Text { text: root.page-names[root.page]; color: root.ink; font-size: 27px; font-weight: 750; }
+                if root.page == 0: Rectangle {
+                    height: 170px;
+                    background: #173d31;
+                    border-radius: 16px;
+                    VerticalLayout {
+                        padding: 20px;
+                        spacing: 6px;
+                        Text { text: "GET STARTED"; color: #c6f579; font-size: 11px; font-weight: 720; }
+                        Text { text: "Know which APIs work."; color: #f2fbf6; font-size: 25px; font-weight: 760; wrap: word-wrap; }
+                        Text { text: "Practice a connection test without an API key. Nothing is sent or billed."; color: #c5dfd1; wrap: word-wrap; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Button { text: "Add API key"; clicked => {root.page = 1;} }
+                            Button { text: "Try a demo"; clicked => {root.page = 2;} }
+                            Button { text: "Open Projects"; clicked => {root.page = 7;} }
+                            Rectangle { horizontal-stretch: 1; }
+                        }
+                    }
+                }
+                if root.page == 0 || root.page == 5: HorizontalLayout {
+                    spacing: 8px;
+                    StatCard { label: "Projects"; value: "" + root.projects.length; surface: root.surface; ink: root.ink; muted: root.muted; outline: root.outline; }
+                    StatCard { label: "Practice tests"; value: "" + root.practice-count; surface: root.surface; ink: root.ink; muted: root.muted; outline: root.outline; }
+                    StatCard { label: "Provider checks"; value: "" + root.connection-count; surface: root.surface; ink: root.ink; muted: root.muted; outline: root.outline; }
+                }
+                if root.page == 0: HorizontalLayout {
+                    spacing: 8px;
+                    Button { text: "View history"; clicked => {root.page = 6;} }
+                    Button { text: "Appearance"; clicked => {root.page = 8;} }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+                if root.page == 1: VerticalLayout {
+                    spacing: 8px;
+                    Text { text: "Save a key to this device. Check connection sends no generation prompt."; color: root.muted; wrap: word-wrap; }
+                    service := ComboBox { model: ["Groq","Google Gemini","OpenRouter"]; current-index: 0; }
+                    label := LineEdit { placeholder-text: "Key label, e.g. Studio test key"; }
+                    secret := LineEdit { placeholder-text: "Provider API key"; input-type: password; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Button {
+                            text: "Save key"; enabled: !root.busy && label.text != "" && secret.text != "";
+                            clicked => {root.save-key(service.current-value,label.text,secret.text); secret.text = "";}
+                        }
+                        Button { text: "Practice without a key"; clicked => {root.page = 2;} }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    Text { text: root.vault-status; color: root.muted; wrap: word-wrap; }
+                    Text { text: root.busy ? "Checking connection…" : root.live-result; color: root.ink; wrap: word-wrap; }
+                }
+                if root.page == 1: ListView {
+                    vertical-stretch: 1;
+                    for entry in root.keys: Rectangle {
+                        min-height: 44px; background: root.surface; border-radius: 8px;
+                        HorizontalLayout {
+                            spacing: 6px; padding: 5px;
+                            Text { text: entry.caption; color: root.ink; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
+                            Button { text: entry.supported ? "Check connection" : "Unsupported"; enabled: !root.busy && entry.supported; clicked => {root.test-key(entry.id);} }
+                            Button {
+                                enabled: !root.busy; text: root.delete-id == entry.id ? "Confirm remove?" : "Remove";
+                                clicked => {
+                                    if (root.delete-id == entry.id) { root.remove-key(entry.id); root.delete-id = -1; }
+                                    else { root.delete-id = entry.id; }
+                                }
+                            }
+                            if root.delete-id == entry.id: Button { text: "Cancel"; clicked => {root.delete-id = -1;} }
+                        }
+                    }
+                }
+                if root.page == 2 || root.page == 4: VerticalLayout {
+                    spacing: 10px;
+                    Text { text: root.page == 2 ? "Choose a sample provider response. No real request is sent." : "Practice how different results are reported. Live model comparison is not connected in this preview."; color: root.muted; wrap: word-wrap; }
+                    scenario := ComboBox { model: ["Connection works","Key rejected","Too many requests"]; current-index: 0; }
+                    Button { text: "Run sample test"; clicked => {root.run-practice(scenario.current-value);} }
+                    Text { text: root.result; color: root.ink; wrap: word-wrap; }
+                    Button { text: "View practice history"; clicked => {root.page = 6;} }
+                }
+                if root.page == 3: Text { text: root.models.length == 0 ? "No saved model results. Check a Groq or Gemini key to request its provider list." : "Saved model lists by key. A listing does not prove generation access or pricing."; color: root.muted; wrap: word-wrap; }
+                if root.page == 3: Button { text: "Open Providers"; clicked => {root.page = 2;} }
+                if root.page == 3: ListView {
+                    vertical-stretch: 1;
+                    for model in root.models: Rectangle {
+                        min-height: 36px; background: root.surface; border-radius: 8px;
+                        Text { x: 10px; width: parent.width - 20px; height: parent.height; text:model; color:root.ink; vertical-alignment:center; overflow:elide; }
+                    }
+                }
+                if root.page == 5: Text { text: "These are connection and practice counts, not model-token usage or provider billing. No generation runs are enabled."; color: root.muted; wrap: word-wrap; }
+                if root.page == 6: Text { text: root.history.length == 0 ? "No results yet." : "Connection checks are shown first; simulated results are marked Practice."; color: root.muted; wrap: word-wrap; }
+                if root.page == 6: ListView {
+                    vertical-stretch: 1;
+                    for row in root.history: Rectangle {
+                        min-height: 40px; background: root.surface; border-radius: 8px;
+                        Text { x: 10px; width: parent.width - 20px; height: parent.height; text: row; color: root.ink; vertical-alignment: center; overflow: elide; }
+                    }
+                }
+                if root.page == 7: VerticalLayout {
+                    spacing: 9px;
+                    Text { text: "Keep related testing work together. Projects are saved offline on your computer."; color: root.muted; wrap: word-wrap; }
+                    name := LineEdit { placeholder-text: "Project name"; }
+                    description := LineEdit { placeholder-text: "Description (optional)"; }
+                    Button { text: "Save project"; enabled: name.text != ""; clicked => {root.save-project(name.text, description.text);} }
+                    Text { text: root.status; color: root.muted; wrap: word-wrap; }
+                }
+                if root.page == 7: ListView {
+                    vertical-stretch: 1;
+                    for row in root.projects: Rectangle {
+                        min-height: 40px; background: root.surface; border-radius: 8px;
+                        Text { x: 10px; width: parent.width - 20px; height: parent.height; text: row; color: root.ink; vertical-alignment: center; overflow: elide; }
+                    }
+                }
+                if root.page == 8: VerticalLayout {
+                    spacing: 8px;
+                    Text { text: "Appearance"; color: root.ink; font-size: 17px; font-weight: 700; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        Button { text: root.appearance == "system" ? "System ✓" : "System"; clicked => {root.set-theme("system");} }
+                        Button { text: root.appearance == "light" ? "Light ✓" : "Light"; clicked => {root.set-theme("light");} }
+                        Button { text: root.appearance == "dark" ? "Dark ✓" : "Dark"; clicked => {root.set-theme("dark");} }
+                        Rectangle { horizontal-stretch: 1; }
+                    }
+                    Text { text: "Backup & Restore"; color: root.ink; font-size: 17px; font-weight: 700; }
+                    Text {
+                        text: "Move saved keys, projects, history, model lists and appearance between devices. The file is never sent to NTK. Use a local folder that is not shared or synced.";
+                        color: root.muted; wrap: word-wrap;
+                    }
+                    if root.restore-stage == 0: VerticalLayout {
+                        spacing: 7px;
+                        HorizontalLayout {
+                            spacing: 8px;
+                            Button {
+                                text: root.export-plain ? "Encrypted" : "Encrypted ✓";
+                                enabled: !root.transfer-busy;
+                                clicked => {root.export-plain = false; root.allow-readable = false;}
+                            }
+                            Button {
+                                text: root.export-plain ? "Unencrypted ✓" : "Unencrypted";
+                                enabled: !root.transfer-busy;
+                                clicked => {root.export-plain = true; root.allow-readable = false;}
+                            }
+                            Rectangle { horizontal-stretch: 1; }
+                        }
+                        if !root.export-plain: VerticalLayout {
+                            spacing: 7px;
+                            HorizontalLayout {
+                                spacing: 6px;
+                                passphrase := LineEdit {
+                                    placeholder-text: "Backup passphrase (12+ characters)";
+                                    input-type: root.show-password ? InputType.text : InputType.password;
+                                }
+                                Button { text: root.show-password ? "Hide" : "Show"; accessible-label: root.show-password ? "Hide backup passphrase" : "Show backup passphrase"; clicked => {root.show-password = !root.show-password;} }
+                            }
+                            HorizontalLayout {
+                                spacing: 6px;
+                                again := LineEdit {
+                                    placeholder-text: "Confirm backup passphrase";
+                                    input-type: root.show-confirmation ? InputType.text : InputType.password;
+                                }
+                                Button { text: root.show-confirmation ? "Hide" : "Show"; accessible-label: root.show-confirmation ? "Hide backup confirmation" : "Show backup confirmation"; clicked => {root.show-confirmation = !root.show-confirmation;} }
+                            }
+                            Button {
+                                text: "Save encrypted backup…";
+                                enabled: !root.transfer-busy && passphrase.text != "" && again.text != "";
+                                clicked => {
+                                    root.create-backup(false,false,passphrase.text,again.text);
+                                    passphrase.text = ""; again.text = ""; root.show-password = false; root.show-confirmation = false;
+                                }
+                            }
+                        }
+                        if root.export-plain: VerticalLayout {
+                            spacing: 7px;
+                            Text {
+                                text: "Anyone with this file can read and use your API keys. Keep it private and delete the extra copy after moving your data.";
+                                color: root.ink; wrap: word-wrap;
+                            }
+                            CheckBox {
+                                text: "I understand the keys will be readable";
+                                checked: root.allow-readable;
+                                toggled => {root.allow-readable = self.checked;}
+                            }
+                            Button { text: "Save unencrypted backup…"; enabled: !root.transfer-busy && root.allow-readable; clicked => {root.create-backup(true,root.allow-readable,"",""); root.allow-readable=false; root.export-plain=false;} }
+                        }
+                        Button { text: "Open backup to restore…"; enabled: !root.transfer-busy && !root.busy; clicked => {root.open-backup();} }
+                    }
+                    if root.restore-stage > 0: VerticalLayout {
+                        spacing: 7px;
+                        Text { text: "Restore only works in an empty workspace. Nothing is replaced."; color: root.muted; wrap: word-wrap; }
+                        if root.restore-stage == 1: HorizontalLayout {
+                            spacing: 6px;
+                            restore-password := LineEdit { placeholder-text: "Backup passphrase"; input-type: root.show-restore-password ? InputType.text : InputType.password; }
+                            Button { text: root.show-restore-password ? "Hide" : "Show"; accessible-label: root.show-restore-password ? "Hide restore passphrase" : "Show restore passphrase"; clicked => {root.show-restore-password = !root.show-restore-password;} }
+                            Button {
+                                text: "Restore"; enabled: !root.transfer-busy && restore-password.text != "";
+                                clicked => {root.restore-backup(restore-password.text,false); restore-password.text=""; root.show-restore-password=false;}
+                            }
+                        }
+                        if root.restore-stage == 2: Text {
+                            text: "This is an unencrypted backup. Anyone with the file can read its keys. After restore, saved keys are protected on this device.";
+                            color: root.ink; wrap: word-wrap;
+                        }
+                        if root.restore-stage == 2: Button { text: "Restore unencrypted backup"; enabled: !root.transfer-busy; clicked => {root.restore-backup("",true);} }
+                        Button { text: "Cancel restore"; enabled: !root.transfer-busy; clicked => {root.discard-backup(); root.show-restore-password=false;} }
+                    }
+                    Text { text: root.transfer-busy ? "Working on your local backup…" : root.backup-status; color: root.ink; wrap: word-wrap; }
+                }
+
+                if root.page != 1 && root.page != 3 && root.page != 6 && root.page != 7: Rectangle { vertical-stretch: 1; }
+            }
+        }
+    }
+}
