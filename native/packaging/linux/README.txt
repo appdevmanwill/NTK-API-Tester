@@ -10,6 +10,7 @@ For saved keys, both builds require an unlocked Secret Service desktop keyring
 such as GNOME Keyring. Actual keys are not stored in the portable workspace
 and do not move with it. The app does not fall back to plaintext for everyday key storage.
 No account sign-in. Read-only connection checks need Internet. Practice does not.
+Supported live checks: Groq, Google Gemini, OpenRouter, Airforce, Cohere, NaraRouter and SambaNova. Airforce catalog is not proof of key authentication; OpenRouter checks key metadata only.
 No cloud sync, Firebase, web demo, or paid generation requests. Workspace backup and restore work with a file you control. Choose password-encrypted export for regular use; an unencrypted backup is openly readable and may contain API keys. Store it only in a trusted location. Never share backup files or passwords.
 Built with Slint: https://slint.dev/
 

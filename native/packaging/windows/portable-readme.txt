@@ -8,5 +8,5 @@ API keys are protected for the Windows user who saved them. Copying workspace/
 can move projects and settings, but it does not unlock those keys on another
 Windows account or computer. The app never asks for a sign-in. Sync is separate.
 
-Supported live checks in this build: Groq, Google Gemini, and OpenRouter.
+Supported live checks in this build: Groq, Google Gemini, OpenRouter, Airforce, Cohere, NaraRouter, and SambaNova.
 These are read-only connection checks. They do not generate model responses.

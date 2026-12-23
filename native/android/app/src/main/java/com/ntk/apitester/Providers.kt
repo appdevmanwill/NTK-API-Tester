@@ -6,10 +6,40 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
 data class Check(val status:String,val models:List<String>?=null)
-enum class Provider(val title:String, private val endpoint:String) {
+enum class Provider(
+    val title:String,
+    internal val endpoint:String,
+    internal val header:String="Authorization",
+    private val rowsField:String="data",
+    private val idField:String="id"
+) {
     GROQ("Groq", "https://api.groq.com/openai/v1/models"),
-    GEMINI("Google Gemini","https://generativelanguage.googleapis.com/v1beta/models?pageSize=100"),
-    OPENROUTER("OpenRouter","https://openrouter.ai/api/v1/key");
+    GEMINI("Google Gemini","https://generativelanguage.googleapis.com/v1beta/models?pageSize=100","x-goog-api-key","models","name"),
+    OPENROUTER("OpenRouter","https://openrouter.ai/api/v1/key"),
+    AIRFORCE("Airforce","https://api.airforce/v1/models"),
+    COHERE("Cohere","https://api.cohere.com/v1/models",rowsField="models",idField="name"),
+    NARAROUTER("NaraRouter","https://router.bynara.id/v1/models"),
+    SAMBANOVA("SambaNova","https://api.sambanova.ai/v1/models");
+
+    internal fun headerValue(key:String)=if(header=="Authorization") "Bearer $key" else key
+
+    // Parse only bounded public metadata, never store arbitrary response bodies or key strings.
+    internal fun parseResponse(body:String,key:String):Check {
+        val obj=JSONObject(body)
+        if(this==OPENROUTER) {
+            return if(obj.optJSONObject("data")!=null) Check("Key authenticated. Model access not checked.")
+            else Check("Provider did not confirm key access.")
+        }
+        val rows=obj.optJSONArray(rowsField) ?: return Check("Provider did not return a model list.")
+        val names=buildList {
+            for(i in 0 until minOf(rows.length(),1000)) {
+                val name=rows.optJSONObject(i)?.optString(idField) ?: continue
+                if(name.length in 1..160 && name.all { it.code in 33..126 } && !name.contains(key)) add(name)
+            }
+        }.distinct()
+        return if(this==AIRFORCE) Check("Catalog reachable. Key validity not independently verified.",names)
+        else Check("Connection works. No generation tested.",names)
+    }
     fun check(raw: ByteArray): Check {
         if (raw.size !in 12..500 || raw.any { it.toInt() !in 33..126 }) return Check("Enter a complete key without spaces.")
         var connection: HttpsURLConnection? = null
@@ -17,12 +47,12 @@ enum class Provider(val title:String, private val endpoint:String) {
             val c = (URL(endpoint).openConnection(Proxy.NO_PROXY) as HttpsURLConnection).also { connection=it }
             c.instanceFollowRedirects=false
             c.useCaches=false
+            c.requestMethod="GET"
             c.connectTimeout=6000
             c.readTimeout=6000
             c.setRequestProperty("Accept","application/json")
             val key=raw.decodeToString()
-            if (this == GEMINI) c.setRequestProperty("x-goog-api-key",key)
-            else c.setRequestProperty("Authorization","Bearer $key")
+            c.setRequestProperty(header,headerValue(key))
             when(c.responseCode) {
                 401 -> Check("Key rejected.")
                 403 -> Check("Access denied. Check key permissions.")
@@ -33,24 +63,10 @@ enum class Provider(val title:String, private val endpoint:String) {
                     while(true) {
                         val n=stream.read(block)
                         if(n<0) break
-                        if(chunks.size()+n>1_048_576) return Check("Provider response is too large.")
+                        if(chunks.size()+n>4_194_304) return Check("Provider response is too large.")
                         chunks.write(block,0,n)
                     }
-                    val obj=JSONObject(chunks.toString("UTF-8"))
-                    if (this == OPENROUTER) {
-                        if (obj.optJSONObject("data") != null) Check("Key authenticated. Model access not checked.")
-                        else Check("Provider did not confirm key access.")
-                    } else {
-                        val rows=obj.optJSONArray(if(this==GEMINI) "models" else "data")
-                            ?: return Check("Provider did not return a model list.")
-                        val names=buildList {
-                            for(i in 0 until minOf(rows.length(),100)) {
-                                val name=rows.optJSONObject(i)?.optString(if(this@Provider==GEMINI)"name" else "id") ?: continue
-                                if(name.length in 1..160 && name.all { it.code in 33..126 } && !name.contains(key)) add(name)
-                            }
-                        }
-                        Check("Connection works. No generation tested.",names)
-                    }
+                    parseResponse(chunks.toString("UTF-8"),key)
                 }
                 else -> Check("Unexpected provider response.")
             }

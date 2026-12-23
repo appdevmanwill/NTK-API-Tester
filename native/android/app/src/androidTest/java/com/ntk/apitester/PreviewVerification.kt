@@ -42,7 +42,29 @@ class PreviewVerification : Instrumentation() {
                 check(v.keys().first{it.id==id}.project==0L)
                 v.removeKey(id)
                 check(v.keys().none{it.id==id} && !v.models().contains("sample-model"))
-                check(Provider.GROQ.check("x".encodeToByteArray()).status=="Enter a complete key without spaces.")
+                check(Provider.entries.size==7)
+                for(provider in Provider.entries) {
+                    check(provider.endpoint.startsWith("https://"))
+                    check(provider.check("x".encodeToByteArray()).status=="Enter a complete key without spaces.")
+                    check(provider.headerValue(fake)==if(provider==Provider.GEMINI)fake else "Bearer $fake")
+                    val body=when(provider) {
+                        Provider.OPENROUTER -> """{"data":{"label":"test"}}"""
+                        Provider.GEMINI,Provider.COHERE -> """{"models":[{"name":"sample-model"},{"name":"$fake"}]}"""
+                        else -> """{"data":[{"id":"sample-model"},{"id":"$fake"}]}"""
+                    }
+                    val checked=provider.parseResponse(body,fake)
+                    if(provider==Provider.OPENROUTER) check(checked.status.startsWith("Key authenticated")&&checked.models==null)
+                    else check(checked.models==listOf("sample-model"))
+                    if(provider==Provider.AIRFORCE) check(checked.status.contains("not independently verified"))
+                    v.saveKey(name+" "+provider.title,provider.title,p.id,fake)
+                    val providerKey=v.keys().first{it.label==name+" "+provider.title}
+                    check(providerKey.provider==provider.title)
+                    val bytes=v.readKey(providerKey.id)
+                    try { check(bytes.decodeToString()==fake) } finally { bytes.fill(0) }
+                    val exported=TransferWorkspace.decode(TransferWorkspace.encode(v,"dark"))
+                    check(exported.keys.any { it.provider==provider.title && it.label==providerKey.label && it.secret==fake })
+                    v.removeKey(providerKey.id)
+                }
             }
             val sample="{\"schema\":1,\"appearance\":\"dark\",\"projects\":[{\"id\":1,\"title\":\"Fixture\",\"description\":\"\"}],\"keys\":[{\"id\":4,\"label\":\"Fixture\",\"provider\":\"Groq\",\"projectId\":1,\"secret\":\"dummy-key-only\"}],\"history\":[{\"kind\":\"connection\",\"label\":\"Fixture\",\"status\":\"Checked\",\"timeUnixMs\":123,\"credentialId\":4,\"modelCount\":1}],\"models\":[{\"credentialId\":4,\"name\":\"sample-model\"}]}".encodeToByteArray()
             val pass="long fixture 🗝 pass"
@@ -87,7 +109,7 @@ class PreviewVerification : Instrumentation() {
                 result.putString("crossPlain",android.util.Base64.encodeToString(TransferEnvelope.encode(exported,TransferEnvelope.Kind.PLAIN,""),flag))
             }
             }
-            result.putString("stream","PASS: transfer persistence and authentication; encrypted/plain transfer, wrong password and tamper rejection, protected restore and nonempty refusal; project reload, credential round trip and ciphertext, history, model persistence, moving and removing keys, local format rejection.\n")
+            result.putString("stream","PASS: seven provider adapters, metadata parsing, credential storage; transfer persistence and authentication; encrypted/plain transfer, wrong password and tamper rejection, protected restore and nonempty refusal; project reload, credential round trip and ciphertext, history, model persistence, moving and removing keys, local format rejection.\n")
             finish(Activity.RESULT_OK,result)
         } catch(e:Throwable) {
             result.putString("stream","FAIL: "+e.javaClass.simpleName+" "+e.message+"\n")
@@ -95,6 +117,8 @@ class PreviewVerification : Instrumentation() {
         }
     }
 }
+
+
 
 
 

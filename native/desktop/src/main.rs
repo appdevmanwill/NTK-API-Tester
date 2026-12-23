@@ -308,18 +308,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ui.invoke_save_project("Native fixture".into(),"Offline UI sample".into());
         ui.invoke_run_practice("Connection works".into());
         ui.invoke_set_theme("dark".into());
-        ui.invoke_save_key("Groq".into(),"Dummy key".into(),"dummy-fixture-only-not-valid".into());
+        for provider in ["Groq","Google Gemini","OpenRouter","Airforce","Cohere","NaraRouter","SambaNova"] {
+            ui.invoke_save_key(provider.into(),"Dummy key".into(),"dummy-fixture-only-not-valid".into());
+        }
         assert_eq!(ui.get_projects().row_count(),1);
-        assert_eq!(ui.get_keys().row_count(),1);
+        assert_eq!(ui.get_keys().row_count(),7);
         assert_eq!(ui.get_history().row_count(),1);
         assert!(ui.get_dark());
         let reopened = Projects::open_preview(&database)?;
         assert_eq!(reopened.list()?[0].name,"Native fixture");
         assert!(reopened.dark_mode()?);
-        let first = reopened.vault_list()?.remove(0);
-        let (_, encrypted) = reopened.protected_key(first.id)?;
-        assert_eq!(vault::unprotect(&encrypted)?.as_slice(),b"dummy-fixture-only-not-valid");
-        ui.invoke_remove_key(i32::try_from(first.id)?);
+        for first in reopened.vault_list()? {
+            assert!(providers::Provider::from_name(&first.provider).is_some());
+            let (_, encrypted) = reopened.protected_key(first.id)?;
+            assert_eq!(vault::unprotect(&encrypted)?.as_slice(),b"dummy-fixture-only-not-valid");
+            ui.invoke_remove_key(i32::try_from(first.id)?);
+        }
         assert!(reopened.vault_list()?.is_empty());
         let mock=ntk_tester_core::transfer::Document::sample();
         assert!(backup::restore(&reopened,&mock).is_err(),"restore must not replace an existing workspace");

@@ -192,7 +192,7 @@ export component TesterPreview inherits Window {
                 if root.page == 1: VerticalLayout {
                     spacing: 8px;
                     Text { text: "Save a key to this device. Check connection sends no generation prompt."; color: root.muted; wrap: word-wrap; }
-                    service := ComboBox { model: ["Groq","Google Gemini","OpenRouter"]; current-index: 0; }
+                    service := ComboBox { model: ["Groq","Google Gemini","OpenRouter","Airforce","Cohere","NaraRouter","SambaNova"]; current-index: 0; }
                     label := LineEdit { placeholder-text: "Key label, e.g. Studio test key"; }
                     secret := LineEdit { placeholder-text: "Provider API key"; input-type: password; }
                     HorizontalLayout {
@@ -228,14 +228,14 @@ export component TesterPreview inherits Window {
                 }
                 if root.page == 2 || root.page == 4: VerticalLayout {
                     spacing: 10px;
-                    Text { text: root.page == 2 ? "Choose a sample provider response. No real request is sent." : "Practice how different results are reported. Live model comparison is not connected in this preview."; color: root.muted; wrap: word-wrap; }
+                    Text { text: root.page == 2 ? "Supported live checks: Groq, Google Gemini, OpenRouter, Airforce, Cohere, NaraRouter and SambaNova. Open API Keys to save and check your key. Practice below makes no real request." : "Practice how different results are reported. Live model comparison is not connected in this preview."; color: root.muted; wrap: word-wrap; }
                     scenario := ComboBox { model: ["Connection works","Key rejected","Too many requests"]; current-index: 0; }
                     Button { text: "Run sample test"; clicked => {root.run-practice(scenario.current-value);} }
                     Text { text: root.result; color: root.ink; wrap: word-wrap; }
                     Button { text: "View practice history"; clicked => {root.page = 6;} }
                 }
-                if root.page == 3: Text { text: root.models.length == 0 ? "No saved model results. Check a Groq or Gemini key to request its provider list." : "Saved model lists by key. A listing does not prove generation access or pricing."; color: root.muted; wrap: word-wrap; }
-                if root.page == 3: Button { text: "Open Providers"; clicked => {root.page = 2;} }
+                if root.page == 3: Text { text: root.models.length == 0 ? "No saved model results. Check a saved key to request the provider model list (OpenRouter checks key metadata only)." : "Saved model lists by key. A listing does not prove generation access or pricing."; color: root.muted; wrap: word-wrap; }
+                if root.page == 3: Button { text: "Open API Keys"; clicked => {root.page = 1;} }
                 if root.page == 3: ListView {
                     vertical-stretch: 1;
                     for model in root.models: Rectangle {

@@ -1,6 +1,6 @@
 # Build NTK API Tester yourself
 
-This directory contains the standalone Windows, Linux and Android apps. The browser demo and any separately managed private deployment are not prerequisites. Sample checks and the workspace work offline. Live, user-initiated read-only checks connect directly to Groq, Google Gemini or OpenRouter. Not all of the older web app's provider or quota features are in the native release.
+This directory contains the standalone Windows, Linux and Android apps. The browser demo and any separately managed private deployment are not prerequisites. Sample checks and the workspace work offline. Live, user-initiated read-only checks support seven provider types: Groq, Google Gemini, OpenRouter, Airforce, Cohere, NaraRouter and SambaNova. Airforce model discovery can return a public catalog and does not by itself prove key validity; OpenRouter checks key authentication, not generation access. No credentials are bundled. Not all of the older web app's provider or quota features are in the native release.
 
 ## Windows x64
 

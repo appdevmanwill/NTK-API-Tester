@@ -177,7 +177,7 @@ class MainActivity:ComponentActivity() {
                     }
                     "Models" -> {
                         item { Heading("Models","Model IDs discovered in successful checks. This is provider metadata, not proof of generation access.") }
-                        if(models.isEmpty()) item { CardBox("No model metadata","Check a saved Groq or Gemini key to discover model IDs.") }
+                        if(models.isEmpty()) item { CardBox("No model metadata","Check a saved key from a model-list provider to discover model IDs.") }
                         items(models) { CardBox(it,"Reported by the provider") }
                     }
                     "Compare" -> {
@@ -319,6 +319,7 @@ class MainActivity:ComponentActivity() {
         }
     }){Text("Create project")}},dismissButton={TextButton(onClick=close){Text("Cancel")}})
 }
+
 
 
 

@@ -21,6 +21,7 @@ Section "NTK API Tester"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NTKApiTester" "DisplayName" "NTK API Tester"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NTKApiTester" "UninstallString" '"$INSTDIR\Uninstall NTK API Tester.exe"'
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NTKApiTester" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NTKApiTester" "DisplayVersion" "0.2.0"
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NTKApiTester" "NoModify" 1
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\NTKApiTester" "NoRepair" 1
 SectionEnd
