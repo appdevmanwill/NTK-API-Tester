@@ -98,6 +98,7 @@ pub fn check(provider: Provider, key: &str) -> Check {
     if matches!(provider,Provider::OpenRouter) && json["data"].is_object() {
         result.metrics=quota::openrouter(&json["data"],at);
         result.source="OpenRouter GET /api/v1/key";
+        if let Some(expiry)=expiry_status(&json["data"],at){result.result=expiry;}
     } else if matches!(provider,Provider::Groq|Provider::SambaNova) {
         result.metrics=metrics;
         result.source="Provider model-list HTTP response headers";
@@ -118,6 +119,12 @@ pub fn check(provider: Provider, key: &str) -> Check {
 
 // Fixed, documented free-read MCP method only. No tool discovery execution, generation,
 // server-suggested destinations, or arbitrary methods. Abort a denied handshake.
+pub fn expiry_status(data:&serde_json::Value,at:i64)->Option<&'static str>{
+    let expiry=chrono::DateTime::parse_from_rfc3339(data["expires_at"].as_str()?).ok()?.timestamp_millis();
+    if expiry<=at{Some("Provider reports key expiry passed.")}
+    else if expiry-at<=86_400_000{Some("Key authenticated; expiry within 24h.")}
+    else{None}
+}
 fn balance_read(provider:Provider,client:&Client,auth:HeaderValue,at:i64)->(Vec<Metric>,&'static str){
     use serde_json::{Value,json};
     let url=match provider{Provider::Airforce=>"https://api.airforce/mcp",Provider::NaraRouter=>"https://router.bynara.id/mcp",_=>return(vec![],"Balance endpoint unavailable.")};

@@ -1,348 +1,166 @@
-import { Button, CheckBox, ComboBox, LineEdit, ListView, VerticalBox, HorizontalBox, Palette } from "std-widgets.slint";
-export struct KeyRow { id: int, caption: string, supported: bool }
-export struct ProviderRow { name: string, detail: string }
-export struct QuotaRow { title: string, detail: string }
-
-component NavItem inherits Rectangle {
-    in property <string> label;
-    in property <string> symbol;
-    in property <bool> selected;
-    callback activate();
-    height: 38px;
-    border-radius: 8px;
-    background: selected ? #c6f579 : hit.has-hover ? #1b4639 : #12332b;
-    accessible-role: button;
-    accessible-label: label;
-    accessible-action-default => { root.activate(); }
-    focus := FocusScope {
-        key-pressed(event) => {
-            if (event.text == Key.Return || event.text == " ") { root.activate(); return accept; }
-            return reject;
+import { Button, CheckBox, ComboBox, LineEdit, ListView, ScrollView, Palette } from "std-widgets.slint";
+export struct KeyRow { id:int,caption:string,supported:bool }
+export struct ProviderRow { name:string,detail:string }
+export struct QuotaRow { title:string,detail:string }
+export struct MonitorRow { id:int,name:string,provider:string,mark:string,health:string,status:string,tone:int,remaining:string,checked:string,percent:string,reset:string,progress:float }
+component NavItem inherits Rectangle{
+ in property <string> label;in property <bool> selected;in property <color> ink;in property <color> brand;in property <color> active-bg;in property <color> edge;
+ callback activate();height:42px;border-radius:8px;background:selected||hit.has-hover?active-bg:transparent;border-width:selected||focus.has-focus?1px:0px;border-color:focus.has-focus?brand:edge;
+ accessible-role:button;accessible-label:label;accessible-action-default=>{root.activate();}
+ focus:=FocusScope{key-pressed(event)=>{if event.text==Key.Return||event.text==" "{root.activate();return accept;}return reject;}}
+ hit:=TouchArea{clicked=>{focus.focus();root.activate();}}
+ Text{x:12px;width:parent.width - 24px;height:parent.height;text:label;color:selected?brand:ink;font-weight:650;vertical-alignment:center;}
+}
+component Badge inherits Rectangle{
+ in property <string> label;in property <int> tone;in property <bool> dark;height:24px;border-radius:12px;min-width:115px;
+ background:tone==0?(dark?#253b34:#e3f4eb):tone==1?(dark?#46372a:#fff0d5):tone==2?(dark?#4c3030:#fde9e7):(dark?#33434d:#e8ecf0);
+ Text{text:label;color:root.tone==0?(root.dark?#96e6be:#126c56):root.tone==1?(root.dark?#f2c680:#925714):root.tone==2?(root.dark?#ffc1b7:#a43d3d):(root.dark?#d1dae0:#5b6671);font-size:11px;font-weight:700;vertical-alignment:center;horizontal-alignment:center;}
+}
+component Action inherits Rectangle{
+ in property <string> label;in property <bool> available:true;in property <color> fill;in property <color> fg;in property <color> edge;callback activate();
+ height:39px;min-width:100px;horizontal-stretch:1;background:available?fill:fill.with-alpha(0.45);border-radius:8px;border-width:focus.has-focus?2px:1px;border-color:focus.has-focus?#b28a50:edge;
+ accessible-role:button;accessible-label:label;accessible-enabled:available;accessible-action-default=>{if available{root.activate();}}
+ focus:=FocusScope{enabled:root.available;key-pressed(event)=>{if event.text==Key.Return||event.text==" "{root.activate();return accept;}return reject;}}
+ hit:=TouchArea{enabled:root.available;clicked=>{focus.focus();root.activate();}}
+ Text{text:label;color:fg;vertical-alignment:center;horizontal-alignment:center;font-weight:700;wrap:word-wrap;}
+}
+component StatCard inherits Rectangle{
+ in property <string> label;in property <string> value;in property <string> hint;in property <color> surface;in property <color> muted;in property <color> outline;in property <color> count-color;
+ height:87px;horizontal-stretch:1;border-radius:12px;border-width:1px;border-color:outline;background:surface;
+ VerticalLayout{padding:11px;spacing:3px;Text{text:root.label;color:root.muted;font-size:11px;font-weight:700;wrap:word-wrap;}Text{text:root.value;color:root.count-color;font-size:24px;font-weight:760;}Text{text:root.hint;color:root.muted;font-size:10px;wrap:word-wrap;}}
+}
+export component TesterPreview inherits Window{
+ title:"NTK API Tester";preferred-width:1200px;preferred-height:650px;min-width:720px;min-height:530px;
+ in property <[string]> projects;in property <[string]> history;in property <[KeyRow]> keys;in property <[string]> models;
+ in property <[ProviderRow]> provider-rows;in property <[QuotaRow]> quota-summary;in property <[QuotaRow]> quota-rows;in property <[QuotaRow]> quota-history;
+ in property <string> last-refresh;in property <int> practice-count;in property <int> connection-count;in property <string> live-result:"";in property <string> vault-status:"";in property <bool> busy;in-out property <int> delete-id:-1;in property <string> status:"";in property <string> result:"";
+ in property <bool> system-dark:false;in property <bool> dark:appearance=="dark"||(appearance=="system"&&system-dark);
+ in property <string> appearance:"system";in property <string> backup-status:"";in property <int> restore-stage:0;in property <bool> transfer-busy:false;
+ in-out property <bool> export-plain:false;in-out property <bool> allow-readable:false;in-out property <bool> show-password:false;in-out property <bool> show-confirmation:false;in-out property <bool> show-restore-password:false;
+ in-out property <int> page:0;in property <[string]> page-names:["My keys","Add or rename key","Providers","Models","Compare","All usage","Usage history","Projects","Settings","Practice tutorial","Help","More tools"];
+ in property <[MonitorRow]> monitor-rows;in property <int> monitor-total;in property <int> monitor-good;in property <int> monitor-attention;in property <int> monitor-unknown;
+ in-out property <string> search-query:"";in-out property <string> monitor-filter:"All keys";in-out property <int> selected-id:-1;
+ in property <string> selected-name;in property <string> selected-provider;in property <string> selected-mark;in property <bool> selected-supported;
+ in property <string> selected-health;in property <string> selected-status;in property <int> selected-tone:3;in property <string> selected-checked;in property <string> selected-note;
+ in property <string> selected-metric;in property <string> selected-scope;in property <string> selected-remaining;in property <string> selected-unit;in property <float> selected-progress:-1;in property <string> selected-percent;
+ in property <string> selected-used;in property <string> selected-reset;in property <string> selected-countdown;in property <string> selected-trend;in property <string> selected-observed;
+ in property <[QuotaRow]> selected-metrics;in property <[QuotaRow]> selected-history;in-out property <bool> detail-expanded:false;in-out property <bool> detail-history:false;in-out property <bool> compact-detail:false;
+ in-out property <bool> rename-mode:false;in-out property <bool> show-secret:false;in-out property <int> tour-step:0;in property <[QuotaRow]> faq;in property <string> help-message:"";in-out property <string> faq-query:"";
+ private property <bool> compact:self.width<1100px;
+ private property <color> paper:dark?#1e1a18:#eeedeb;private property <color> surface:dark?#2c2724:#faf9f7;private property <color> ink:dark?#f2eeeb:#2d2722;private property <color> muted:dark?#bfb8b2:#625f5b;private property <color> outline:dark?#49413d:#d2cfca;private property <color> brand:dark?#e1ae86:#83451f;private property <color> active-bg:dark?#433328:#efe2d5;private property <color> good:dark?#96e6be:#126c56;private property <color> warning:dark?#f2c680:#925714;
+ background:paper;
+ callback save-project(string,string);callback run-practice(string);callback set-theme(string);callback create-backup(bool,bool,string,string);callback open-backup();callback restore-backup(string,bool);callback discard-backup();callback save-key(string,string,string);callback rename-key(int,string);callback test-key(int);callback check-all();callback cancel-checks();callback open-dashboard(string);callback remove-key(int);callback select-key(int);callback apply-filter(string,string);callback finish-tour();callback search-faq(string);callback open-video(); callback sync-widget-theme(string);
+ sync-widget-theme(mode)=>{Palette.color-scheme=mode=="dark"?ColorScheme.dark:ColorScheme.light;}
+ HorizontalLayout{x:0px;y:0px;width:root.width;height:root.height;spacing:0;
+  if !root.compact: Rectangle{width:205px;background:root.surface;border-width:1px;border-color:root.outline;
+   VerticalLayout{padding:15px;spacing:7px;
+    HorizontalLayout{height:60px;spacing:9px;Rectangle{width:40px;height:40px;border-radius:11px;background:#83451f;Text{text:"N";color:white;font-size:22px;font-weight:800;vertical-alignment:center;horizontal-alignment:center;}}VerticalLayout{spacing:2px;Text{text:"NTK API Tester";color:root.ink;font-size:15px;font-weight:750;}Text{text:"Key monitor";color:root.muted;font-size:11px;}}}
+    Text{text:"WORKSPACE";color:root.muted;font-size:10px;font-weight:700;height:20px;}
+    NavItem{label:"My keys";selected:root.page==0||root.page==1;ink:root.ink;brand:root.brand;active-bg:root.active-bg;edge:root.outline;activate=>{root.page=0;root.compact-detail=false;}}
+    NavItem{label:"Usage history";selected:root.page==6;ink:root.ink;brand:root.brand;active-bg:root.active-bg;edge:root.outline;activate=>{root.page=6;}}
+    NavItem{label:"Providers";selected:root.page==2;ink:root.ink;brand:root.brand;active-bg:root.active-bg;edge:root.outline;activate=>{root.page=2;}}
+    Text{text:"MANAGE";color:root.muted;font-size:10px;font-weight:700;height:23px;}
+    NavItem{label:"More tools";selected:root.page==11||root.page==3||root.page==4||root.page==5||root.page==7||root.page==8;ink:root.ink;brand:root.brand;active-bg:root.active-bg;edge:root.outline;activate=>{root.page=11;}}
+    NavItem{label:"Help";selected:root.page==10||root.page==9;ink:root.ink;brand:root.brand;active-bg:root.active-bg;edge:root.outline;activate=>{root.page=10;}}
+    Rectangle{vertical-stretch:1;}Rectangle{height:1px;background:root.outline;}Text{text:"Local workspace";color:root.ink;font-weight:700;}Text{text:"Keys stay on your device. No generation or paid tests.";color:root.muted;font-size:11px;wrap:word-wrap;}Text{text:"WINDOWS REVIEW 0.4.2";color:root.brand;font-size:10px;font-weight:700;}
+   }
+  }
+  VerticalLayout{horizontal-stretch:1;spacing:8px;padding:root.compact?12px:22px;
+   if root.compact: HorizontalLayout{height:36px;spacing:5px;Button{text:"My keys";clicked=>{root.page=0;root.compact-detail=false;}}Button{text:"History";clicked=>{root.page=6;}}Button{text:"Providers";clicked=>{root.page=2;}}Button{text:"More tools";clicked=>{root.page=11;}}Button{text:"Help";clicked=>{root.page=10;}}}
+   HorizontalLayout{height:37px;spacing:8px;Text{text:root.page==0?"LOCAL · no automatic network checks":"Workspace / "+root.page-names[root.page];color:root.brand;font-size:11px;font-weight:700;vertical-alignment:center;horizontal-stretch:1;}Button{text:root.dark?"Light mode":"Dark mode";clicked=>{root.set-theme(root.dark?"light":"dark");}}Button{text:"Help";clicked=>{root.page=10;}}Action{width:110px;horizontal-stretch:0;label:"+ Add key";fill:#83451f;fg:white;edge:#83451f;available:!root.busy&&!root.transfer-busy;activate=>{root.rename-mode=false;root.show-secret=false;root.page=1;}}}
+   if root.tour-step>0&&root.page==0: Rectangle{height:99px;border-radius:10px;background:root.active-bg;border-width:1px;border-color:root.outline;VerticalLayout{padding:9px;spacing:5px;Text{text:"Getting started  "+root.tour-step+" / 4";color:root.brand;font-weight:700;}Text{text:root.tour-step==1?"Add a key: choose the provider, enter a label and paste the secret securely.":root.tour-step==2?"Click Refresh key to ask the provider for health and available quota. No generation is sent.":root.tour-step==3?"Read the remaining amount, scope, last observed time and reset. Unknown is not zero; stale readings need a refresh.":"Open More tools / Settings to save an encrypted backup. Help has practice, troubleshooting and a replayable guide.";color:root.ink;wrap:word-wrap;}HorizontalLayout{Button{text:"Back";enabled:root.tour-step>1;clicked=>{root.tour-step -= 1;}}Button{text:"Skip";clicked=>{root.finish-tour();}}Rectangle{horizontal-stretch:1;}Button{text:root.tour-step==4?"Finish":"Next";clicked=>{if root.tour-step==4{root.finish-tour();}else{root.tour-step += 1;}}}}}}
+   if root.page==0: HorizontalLayout{spacing:10px;VerticalLayout{horizontal-stretch:1;spacing:3px;Text{text:"Know which keys to use.";color:root.ink;font-size:root.compact?23px:30px;font-family:"Georgia";font-weight:600;wrap:word-wrap;}Text{text:"Health, remaining allowance and next reset. All in one place.";color:root.muted;font-size:12px;wrap:word-wrap;}}Button{text:root.busy?"Checking…":"Refresh all keys";enabled:!root.busy&&!root.transfer-busy&&root.monitor-total>0;clicked=>{root.check-all();}}if root.busy: Button{text:"Stop after current";clicked=>{root.cancel-checks();}}}
+   if root.page==0&&(!root.compact||!root.compact-detail): HorizontalLayout{spacing:8px;
+    StatCard{label:"Saved keys";value:""+root.monitor-total;hint:"In this workspace";surface:root.surface;muted:root.muted;outline:root.outline;count-color:root.ink;}
+    StatCard{label:"Allowance available";value:""+root.monitor-good;hint:"Reported scope";surface:root.surface;muted:root.muted;outline:root.outline;count-color:root.good;}
+    StatCard{label:"Needs attention";value:""+root.monitor-attention;hint:"Low, reached, stale, failed";surface:root.surface;muted:root.muted;outline:root.outline;count-color:root.warning;}
+    StatCard{label:"Quota unknown";value:""+root.monitor-unknown;hint:"No current figure";surface:root.surface;muted:root.muted;outline:root.outline;count-color:root.ink;}
+   }
+   if root.page==0&&root.vault-status!="": Text{text:root.vault-status;color:root.ink;wrap:word-wrap;}
+   if root.page==0&&root.live-result!="": Text{text:root.live-result;color:root.muted;wrap:word-wrap;}
+   if root.page==0&&(!root.compact||!root.compact-detail): HorizontalLayout{height:24px;Text{text:"My API keys · "+root.monitor-rows.length+" shown";color:root.ink;font-weight:700;}Rectangle{horizontal-stretch:1;}Text{text:root.last-refresh;color:root.muted;font-size:10px;vertical-alignment:center;}}
+   if root.page==0: HorizontalLayout{vertical-stretch:1;spacing:12px;
+    if !root.compact||!root.compact-detail: Rectangle{horizontal-stretch:1.2;min-width:root.compact?400px:410px;background:root.surface;border-radius:12px;border-width:1px;border-color:root.outline;
+     VerticalLayout{padding:9px;spacing:6px;
+      HorizontalLayout{height:39px;spacing:7px; search:=LineEdit{text:root.search-query;placeholder-text:"Search by key or provider";edited(value)=>{root.apply-filter(value,root.monitor-filter);}} filter:=ComboBox{model:["All keys","Allowance available","Needs attention","Quota unknown","Limit reached"];current-index:root.monitor-filter=="Allowance available"?1:root.monitor-filter=="Needs attention"?2:root.monitor-filter=="Quota unknown"?3:root.monitor-filter=="Limit reached"?4:0;selected(value)=>{root.apply-filter(root.search-query,value);}}}
+      if root.monitor-rows.length==0: VerticalLayout{padding:12px;spacing:8px;Text{text:root.monitor-total==0?"No keys yet. Add your first API key to begin.":"No keys match this search/filter.";color:root.muted;wrap:word-wrap;}if root.monitor-total==0: Button{text:"Add a key";clicked=>{root.rename-mode=false;root.page=1;}}if root.monitor-total>0: Button{text:"Clear search and filter";clicked=>{root.apply-filter("","All keys");}}}
+      ListView{vertical-stretch:1;
+       for row in root.monitor-rows: Rectangle{height:105px;background:row.id==root.selected-id?root.active-bg:root.surface;border-width:zfocus.has-focus?2px:1px;border-color:zfocus.has-focus?root.brand:root.outline;
+        accessible-role:button;accessible-label:row.name+", "+row.provider+", "+row.status;accessible-action-default=>{root.select-key(row.id);root.compact-detail=true;}
+        zfocus:=FocusScope{key-pressed(event)=>{if event.text==Key.Return||event.text==" "{root.select-key(row.id);root.compact-detail=true;return accept;}return reject;}}
+        hit:=TouchArea{clicked=>{zfocus.focus();root.select-key(row.id);root.compact-detail=true;}}
+        Rectangle{x:0px;y:0px;width:3px;height:parent.height;background:row.id==root.selected-id?root.brand:transparent;}
+        HorizontalLayout{padding:9px;spacing:8px;
+         Rectangle{width:38px;height:38px;border-radius:9px;border-width:1px;border-color:root.outline;background:root.surface;Text{text:row.mark;color:root.ink;font-weight:800;vertical-alignment:center;horizontal-alignment:center;}}
+         VerticalLayout{horizontal-stretch:1;spacing:3px;Text{text:row.name;color:root.ink;font-weight:750;overflow:elide;}Text{text:row.provider+" · "+row.health;color:root.muted;font-size:11px;overflow:elide;}Text{text:row.checked;color:root.muted;font-size:10px;overflow:elide;}}
+         VerticalLayout{width:182px;spacing:3px;Badge{label:row.status;tone:row.tone;dark:root.dark;}Text{text:row.remaining;color:root.ink;font-size:12px;font-weight:750;horizontal-alignment:right;overflow:elide;}Text{text:row.percent;color:root.muted;font-size:10px;horizontal-alignment:right;overflow:elide;}if row.progress>=0: Rectangle{height:6px;background:root.outline;border-radius:3px;Rectangle{x:0px;y:0px;height:parent.height;width:parent.width*row.progress;background:row.tone==2?#a43d3d:root.good;border-radius:3px;}}Text{text:row.reset;color:root.muted;font-size:10px;horizontal-alignment:right;overflow:elide;}}
         }
+       }
+      }
+     }
     }
-    border-width: focus.has-focus ? 2px : 0px;
-    border-color: #c6f579;
-    hit := TouchArea { clicked => { focus.focus(); root.activate(); } }
-    Text { x: 13px; width: 23px; height: parent.height; text: symbol; color: selected ? #193329 : #b2dbca; vertical-alignment: center; font-size: 13px; }
-    Text { x: 43px; width: parent.width - 51px; height: parent.height; text: label; color: selected ? #193329 : #f1fbf5; vertical-alignment: center; font-size: 13px; font-weight: 650; }
-}
-
-component SectionName inherits Text {
-    color: #afcbbc;
-    font-size: 10px;
-    font-weight: 700;
-    height: 23px;
-    vertical-alignment: center;
-}
-
-component StatCard inherits Rectangle {
-    in property <string> label;
-    in property <string> value;
-    in property <color> surface;
-    in property <color> ink;
-    in property <color> muted;
-    in property <color> outline;
-    height: 78px;
-    horizontal-stretch: 1;
-    border-radius: 12px;
-    border-width: 1px;
-    border-color: outline;
-    background: surface;
-    VerticalBox {
-        padding: 12px;
-        spacing: 3px;
-        Text { text: root.value; font-size: 23px; font-weight: 760; color: root.ink; }
-        Text { text: root.label; color: root.muted; font-size: 12px; }
+    if (!root.compact||root.compact-detail)&&root.selected-id>=0: Rectangle{horizontal-stretch:1;min-width:root.compact?400px:355px;background:root.surface;border-radius:12px;border-width:1px;border-color:root.outline;
+     VerticalLayout{padding:12px;spacing:7px;
+      if root.compact: Button{text:"Back to my keys";clicked=>{root.compact-detail=false;}}
+      HorizontalLayout{height:49px;spacing:9px;Rectangle{width:42px;height:42px;border-radius:9px;border-width:1px;border-color:root.outline;Text{text:root.selected-mark;color:root.ink;font-weight:800;vertical-alignment:center;horizontal-alignment:center;}}VerticalLayout{horizontal-stretch:1;spacing:3px;Text{text:root.selected-name;color:root.ink;font-size:20px;font-weight:750;overflow:elide;}Text{text:root.selected-provider+" · "+root.selected-health;color:root.muted;font-size:11px;wrap:word-wrap;}}}
+      HorizontalLayout{height:24px;Badge{label:root.selected-status;tone:root.selected-tone;dark:root.dark;}Rectangle{horizontal-stretch:1;}}
+      ScrollView{vertical-stretch:1;content-width:self.width;
+       VerticalLayout{width:parent.width;spacing:8px;
+        Text{text:root.selected-metric;color:root.ink;font-weight:750;wrap:word-wrap;}
+        HorizontalLayout{height:42px;spacing:6px;Text{text:root.selected-remaining;color:root.ink;font-size:26px;font-weight:760;vertical-alignment:center;}Text{text:root.selected-unit;color:root.muted;font-size:12px;vertical-alignment:center;wrap:word-wrap;}Rectangle{horizontal-stretch:1;}}
+        HorizontalLayout{height:20px;spacing:5px;Text{text:root.selected-scope;color:root.muted;font-size:11px;wrap:word-wrap;horizontal-stretch:1;}Text{text:root.selected-percent;color:root.ink;font-size:12px;font-weight:750;vertical-alignment:center;}}
+        if root.selected-progress>=0: Rectangle{height:9px;background:root.outline;border-radius:5px;Rectangle{x:0px;y:0px;height:parent.height;width:parent.width*root.selected-progress;background:root.selected-tone==2?#a43d3d:root.good;border-radius:5px;}}
+        Text{text:root.selected-used;color:root.muted;font-size:11px;wrap:word-wrap;}
+        Rectangle{height:61px;border-radius:9px;border-width:1px;border-color:root.outline;HorizontalLayout{padding:8px;spacing:8px;VerticalLayout{horizontal-stretch:1;spacing:3px;Text{text:"Next reset";color:root.muted;font-size:10px;}Text{text:root.selected-reset;color:root.ink;font-weight:700;font-size:12px;wrap:word-wrap;}}VerticalLayout{spacing:3px;horizontal-stretch:1;Text{text:"Time left";color:root.muted;font-size:10px;}Text{text:root.selected-countdown;color:root.ink;font-weight:700;font-size:12px;wrap:word-wrap;}}}}
+        Text{text:"Last checked: "+root.selected-checked;color:root.muted;font-size:11px;wrap:word-wrap;}
+        Text{text:root.selected-observed;color:root.muted;font-size:11px;wrap:word-wrap;}
+        Text{text:root.selected-trend;color:root.muted;font-size:11px;wrap:word-wrap;}
+        Rectangle{background:root.paper;border-radius:7px;min-height:54px;VerticalLayout{padding:8px;Text{text:root.selected-note;color:root.muted;font-size:11px;wrap:word-wrap;}}}
+        Button{text:root.detail-expanded?"Hide all reported metrics":"View all reported metrics ("+root.selected-metrics.length+")";clicked=>{root.detail-expanded=!root.detail-expanded;}}
+        if root.detail-expanded: VerticalLayout{spacing:6px;for row in root.selected-metrics: Rectangle{border-width:1px;border-color:root.outline;border-radius:7px;min-height:95px;VerticalLayout{padding:8px;spacing:4px;Text{text:row.title;color:root.ink;font-weight:700;wrap:word-wrap;}Text{text:row.detail;color:root.muted;font-size:11px;wrap:word-wrap;}}}}
+        Button{text:root.detail-history?"Hide selected-key history":"View selected-key history";clicked=>{root.detail-history=!root.detail-history;}}
+        if root.detail-history: VerticalLayout{spacing:6px;if root.selected-history.length==0: Text{text:"No observations yet.";color:root.muted;}for row in root.selected-history: Rectangle{border-width:1px;border-color:root.outline;border-radius:7px;min-height:70px;VerticalLayout{padding:8px;spacing:4px;Text{text:row.title;color:root.ink;font-weight:700;wrap:word-wrap;}Text{text:row.detail;color:root.muted;font-size:11px;wrap:word-wrap;}}}}
+       }
+      }
+      HorizontalLayout{spacing:7px;Action{label:"Refresh key";fill:#83451f;fg:white;edge:#83451f;available:!root.busy&&!root.transfer-busy&&root.selected-supported;activate=>{root.test-key(root.selected-id);}}Button{text:"Provider page";enabled:root.selected-supported;clicked=>{root.open-dashboard(root.selected-provider);}}}
+      HorizontalLayout{spacing:5px;Button{text:"Rename key";enabled:!root.busy&&!root.transfer-busy;clicked=>{root.rename-mode=true;root.page=1;}}Button{text:root.delete-id==root.selected-id?"Confirm remove":"Remove key";enabled:!root.busy&&!root.transfer-busy;clicked=>{if root.delete-id==root.selected-id{root.remove-key(root.selected-id);root.delete-id=-1;}else{root.delete-id=root.selected-id;}}}if root.delete-id==root.selected-id: Button{text:"Cancel";clicked=>{root.delete-id=-1;}}}
+     }
     }
-}
-
-export component TesterPreview inherits Window {
-    title: "NTK API Tester";
-    preferred-width: 1060px;
-    preferred-height: 740px;
-    min-width: 720px;
-    min-height: 650px;
-    in property <[string]> projects;
-    in property <[string]> history;
-    in property <[KeyRow]> keys;
-    in property <[string]> models;
-    in property <[ProviderRow]> provider-rows;
-    in property <[QuotaRow]> quota-summary;
-    in property <[QuotaRow]> quota-rows;
-    in property <[QuotaRow]> quota-history;
-    in property <string> last-refresh;
-    in property <int> practice-count;
-    in property <int> connection-count;
-    in property <string> live-result: "";
-    in property <string> vault-status: "";
-    in property <bool> busy;
-    in-out property <int> delete-id: -1;
-    in property <string> status: "";
-    in property <string> result: "";
-    in property <bool> dark: appearance == "dark" || (appearance == "system" && Palette.color-scheme == ColorScheme.dark);
-    in property <string> appearance: "system";
-    in property <string> backup-status: "";
-    in property <int> restore-stage: 0;
-    in property <bool> transfer-busy: false;
-    in-out property <bool> export-plain: false;
-    in-out property <bool> allow-readable: false;
-    in-out property <bool> show-password: false;
-    in-out property <bool> show-confirmation: false;
-    in-out property <bool> show-restore-password: false;
-    in-out property <int> page: 0;
-    in property <[string]> page-names: ["Dashboard","API Keys","Providers","Models","Compare","Usage","History","Projects","Settings","Practice tutorial"];
-    private property <color> paper: dark ? #0c1d17 : #f3f8f4;
-    private property <color> surface: dark ? #142820 : #ffffff;
-    private property <color> ink: dark ? #f1fbf5 : #172e25;
-    private property <color> muted: dark ? #b6cfc2 : #4a695b;
-    private property <color> outline: dark ? #2e4b3e : #d5e5da;
-    background: paper;
-    callback save-project(string, string);
-    callback run-practice(string);
-    callback set-theme(string);
-    callback create-backup(bool, bool, string, string);
-    callback open-backup();
-    callback restore-backup(string, bool);
-    callback discard-backup();
-    callback save-key(string, string, string);
-    callback test-key(int);
-    callback check-all();
-    callback cancel-checks();
-    callback open-dashboard(string);
-    callback remove-key(int);
-
-    HorizontalLayout {
-        spacing: 0px;
-        Rectangle {
-            width: 218px;
-            background: #12332b;
-            VerticalLayout {
-                padding: 14px;
-                spacing: 3px;
-                Rectangle {
-                    height: 57px;
-                    HorizontalLayout {
-                        spacing: 8px;
-                        Rectangle {
-                            width: 37px;
-                            Image {
-                                source: @image-url("../../assets/ntk-emerald-key.png");
-                                width: 33px; height: 33px; y: 10px;
-                                image-fit: contain;
-                            }
-                        }
-                        Text { text: "NTK API Tester"; color: #f1fbf5; font-size: 17px; font-weight: 760; vertical-alignment: center; }
-                    }
-                }
-                SectionName { text: "SETUP"; }
-                NavItem { label: "Dashboard"; symbol: "◈"; selected: root.page == 0; activate => {root.page = 0;} }
-                NavItem { label: "API Keys"; symbol: "◇"; selected: root.page == 1; activate => {root.page = 1;} }
-                NavItem { label: "Providers"; symbol: "▤"; selected: root.page == 2; activate => {root.page = 2;} }
-                SectionName { text: "RESULTS & TOOLS"; }
-                NavItem { label: "Models"; symbol: "▣"; selected: root.page == 3; activate => {root.page = 3;} }
-                NavItem { label: "Compare"; symbol: "⇄"; selected: root.page == 4; activate => {root.page = 4;} }
-                NavItem { label: "Usage"; symbol: "▥"; selected: root.page == 5; activate => {root.page = 5;} }
-                NavItem { label: "History"; symbol: "◷"; selected: root.page == 6; activate => {root.page = 6;} }
-                SectionName { text: "MANAGE"; }
-                NavItem { label: "Projects"; symbol: "▱"; selected: root.page == 7; activate => {root.page = 7;} }
-                NavItem { label: "Settings"; symbol: "⚙"; selected: root.page == 8; activate => {root.page = 8;} }
-                NavItem { label: "Practice tutorial"; symbol: "?"; selected: root.page == 9; activate => {root.page = 9;} }
-                Rectangle { vertical-stretch: 1; }
-                Text { text: "NATIVE PREVIEW 0.3.0"; color: #a5c8b5; font-size: 10px; height: 28px; vertical-alignment: center; }
-            }
-        }
-
-        VerticalLayout {
-            horizontal-stretch: 1;
-            spacing: 0px;
-            Rectangle {
-                height: 56px;
-                background: root.surface;
-                border-width: 1px;
-                border-color: root.outline;
-                VerticalLayout {
-                    padding-left: 24px;
-                    Text { text: "Workspace  ›  " + root.page-names[root.page]; color: root.muted; vertical-alignment: center; font-size: 13px; }
-                }
-            }
-            VerticalLayout {
-                padding: 24px;
-                spacing: 12px;
-                Text { text: root.page-names[root.page]; color: root.ink; font-size: 27px; font-weight: 750; }
-                if root.page == 0: Rectangle {
-                    height: 142px;
-                    background: #173d31;
-                    border-radius: 16px;
-                    VerticalLayout {
-                        padding: 20px;
-                        spacing: 6px;
-                        Text { text: "GET STARTED"; color: #c6f579; font-size: 11px; font-weight: 720; }
-                        Text { text: "Know your key health and allowance."; color: #f2fbf6; font-size: 25px; font-weight: 760; wrap: word-wrap; }
-                        Text { text: "Refresh saved keys for read-only metadata and provider-reported quota. No generation or automatic polling."; color: #c5dfd1; wrap: word-wrap; }
-                        HorizontalLayout {
-                            spacing: 8px;
-                            Button { text: "Add API key"; clicked => {root.page = 1;} }
-                            Button { text: "Open Usage"; clicked => {root.page = 5;} }
-                            Button { text: "Open Projects"; clicked => {root.page = 7;} }
-                            Rectangle { horizontal-stretch: 1; }
-                        }
-                    }
-                }
-                if root.page == 0: HorizontalLayout {
-                    spacing: 8px;
-                    StatCard { label: "Saved keys"; value: "" + root.keys.length; surface: root.surface; ink: root.ink; muted: root.muted; outline: root.outline; }
-                    StatCard { label: "Health & quota snapshots"; value: "" + root.quota-history.length; surface: root.surface; ink: root.ink; muted: root.muted; outline: root.outline; }
-                    StatCard { label: "Local connection checks"; value: "" + root.connection-count; surface: root.surface; ink: root.ink; muted: root.muted; outline: root.outline; }
-                }
-                if root.page == 0: HorizontalLayout {
-                    spacing: 8px;
-                    Button { text: "View history"; clicked => {root.page = 6;} }
-                    Button { text: "Check all keys"; enabled: !root.busy && !root.transfer-busy && root.keys.length > 0; clicked => {root.check-all();} }
-                    if root.busy: Button { text: "Stop after current"; clicked => {root.cancel-checks();} }
-                    Rectangle { horizontal-stretch: 1; }
-                }
-                if root.page == 0 || root.page == 4 || root.page == 5: Text { text: root.last-refresh; color: root.muted; wrap: word-wrap; }
-                if root.page == 0 || root.page == 4 || root.page == 5: Text { text: root.live-result; color: root.ink; wrap: word-wrap; }
-                if root.page == 0: ListView {
-                    vertical-stretch: 1;
-                    for row in root.quota-summary: Rectangle {
-                        min-height: 70px; background: root.surface; border-radius: 8px;
-                        VerticalLayout { padding: 8px; spacing: 4px;
-                            Text { text: row.title; color: root.ink; font-weight: 650; wrap: word-wrap; }
-                            Text { text: row.detail; color: root.muted; wrap: word-wrap; }
-                        }
-                    }
-                }
-                if root.page == 0 && root.keys.length == 0: Text { text: "No keys saved. Add a key to inspect health and quota."; color: root.muted; wrap: word-wrap; }
-                if root.page == 1: VerticalLayout {
-                    spacing: 8px;
-                    Text { text: "Save a key to this device. Check health & quota uses only read-only provider metadata."; color: root.muted; wrap: word-wrap; }
-                    service := ComboBox { model: ["Groq","Google Gemini","OpenRouter","Airforce","Cohere","NaraRouter","SambaNova"]; current-index: 0; }
-                    label := LineEdit { placeholder-text: "Key label, e.g. Studio test key"; }
-                    secret := LineEdit { placeholder-text: "Provider API key"; input-type: password; }
-                    HorizontalLayout {
-                        spacing: 8px;
-                        Button {
-                            text: "Save key"; enabled: !root.busy && !root.transfer-busy && label.text != "" && secret.text != "";
-                            clicked => {root.save-key(service.current-value,label.text,secret.text); secret.text = "";}
-                        }
-                        Button { text: "Check all"; enabled: !root.busy && !root.transfer-busy && root.keys.length > 0; clicked => {root.check-all();} }
-                        if root.busy: Button { text: "Stop"; clicked => {root.cancel-checks();} }
-                        Rectangle { horizontal-stretch: 1; }
-                    }
-                    Text { text: root.vault-status; color: root.muted; wrap: word-wrap; }
-                    Text { text: root.busy ? "Checking connection…" : root.live-result; color: root.ink; wrap: word-wrap; }
-                }
-                if root.page == 1: ListView {
-                    vertical-stretch: 1;
-                    for entry in root.keys: Rectangle {
-                        min-height: 44px; background: root.surface; border-radius: 8px;
-                        HorizontalLayout {
-                            spacing: 6px; padding: 5px;
-                            Text { text: entry.caption; color: root.ink; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
-                            Button { text: entry.supported ? "Check health & quota" : "Unsupported"; enabled: !root.busy && !root.transfer-busy && entry.supported; clicked => {root.test-key(entry.id);} }
-                            Button {
-                                enabled: !root.busy; text: root.delete-id == entry.id ? "Confirm remove?" : "Remove";
-                                clicked => {
-                                    if (root.delete-id == entry.id) { root.remove-key(entry.id); root.delete-id = -1; }
-                                    else { root.delete-id = entry.id; }
-                                }
-                            }
-                            if root.delete-id == entry.id: Button { text: "Cancel"; clicked => {root.delete-id = -1;} }
-                        }
-                    }
-                }
-                if root.page == 2: Text { text: "Available provider metrics and limits. Dashboard opens the official site only; your saved key is not sent to the browser."; color: root.muted; wrap: word-wrap; }
-                if root.page == 2: ListView {
-                    vertical-stretch: 1;
-                    for provider in root.provider-rows: Rectangle {
-                        min-height: 96px; background: root.surface; border-radius: 8px;
-                        HorizontalLayout { padding: 8px; spacing: 10px;
-                            VerticalLayout { horizontal-stretch: 1; spacing: 4px;
-                                Text { text: provider.name; color: root.ink; font-weight: 650; }
-                                Text { text: provider.detail; color: root.muted; wrap: word-wrap; }
-                            }
-                            Button { text: "Dashboard"; clicked => {root.open-dashboard(provider.name);} }
-                        }
-                    }
-                }
-                if root.page == 9: VerticalLayout {
-                    spacing: 10px;
-                    Text { text: "Practice tutorial: simulated results only. No real provider request, quota or billing."; color: root.muted; wrap: word-wrap; }
-                    scenario := ComboBox { model: ["Connection works","Key rejected","Too many requests"]; current-index: 0; }
-                    Button { text: "Run sample test"; clicked => {root.run-practice(scenario.current-value);} }
-                    Text { text: root.result; color: root.ink; wrap: word-wrap; }
-                    Button { text: "View local history"; clicked => {root.page = 6;} }
-                }
-                if root.page == 3: Text { text: root.models.length == 0 ? "No saved model results. Check a saved key to request the provider model list (OpenRouter checks key metadata only)." : "Saved model lists by key. A listing does not prove generation access or pricing."; color: root.muted; wrap: word-wrap; }
-                if root.page == 3: Button { text: "Open API Keys"; clicked => {root.page = 1;} }
-                if root.page == 3: ListView {
-                    vertical-stretch: 1;
-                    for model in root.models: Rectangle {
-                        min-height: 36px; background: root.surface; border-radius: 8px;
-                        Text { x: 10px; width: parent.width - 20px; height: parent.height; text:model; color:root.ink; vertical-alignment:center; overflow:elide; }
-                    }
-                }
-                if root.page == 4 || root.page == 5: Text {
-                    text: root.page == 4 ? "Compare actual snapshots by saved key, metric, scope and unit. Different units/windows aren't ranked or combined. Unknown is not zero." : "Provider-reported usage and quota snapshots only. Reset countdown is local; refresh to confirm. Old or elapsed readings are marked stale. No external per-request history is inferred.";
-                    color: root.muted; wrap: word-wrap;
-                }
-                if root.page == 4 || root.page == 5: HorizontalLayout {
-                    Button { text: "Check all saved keys"; enabled: !root.busy && !root.transfer-busy && root.keys.length > 0; clicked => {root.check-all();} }
-                    Button { text: "Check one key"; clicked => {root.page = 1;} }
-                    Button { text: "Provider dashboards"; clicked => {root.page = 2;} }
-                    if root.busy: Button { text: "Stop"; clicked => {root.cancel-checks();} }
-                    Rectangle { horizontal-stretch: 1; }
-                }
-                if root.page == 4 || root.page == 5: ListView {
-                    vertical-stretch: 1;
-                    for row in root.quota-rows: Rectangle {
-                        min-height: 116px; background: root.surface; border-radius: 8px;
-                        VerticalLayout { padding: 8px; spacing: 4px;
-                            Text { text: row.title; color: root.ink; font-weight: 650; wrap: word-wrap; }
-                            Text { text: row.detail; color: root.muted; wrap: word-wrap; }
-                        }
-                    }
-                }
-                if (root.page == 4 || root.page == 5) && root.keys.length == 0: Text { text: "Add an API key to begin."; color: root.muted; }
-                if root.page == 6: Text {
-                    text: "Local observed check history only: not all requests made with this key elsewhere. Latest 300 quota snapshots shown; older checks and simulations remain in local history.";
-                    color: root.muted; wrap: word-wrap;
-                }
-                if root.page == 6: ListView {
-                    vertical-stretch: 1;
-                    for row in root.quota-history: Rectangle {
-                        min-height: 132px; background: root.surface; border-radius: 8px;
-                        VerticalLayout { padding: 8px; spacing: 4px;
-                            Text { text: row.title; color: root.ink; font-weight: 650; wrap: word-wrap; }
-                            Text { text: row.detail; color: root.muted; wrap: word-wrap; }
-                        }
-                    }
-                }
-                if root.page == 6: Text { text: "Earlier connection checks and practice (simulation)"; color: root.ink; font-weight: 650; }
-                if root.page == 6: ListView {
-                    vertical-stretch: 1;
-                    for row in root.history: Rectangle {
-                        min-height: 42px; background: root.surface; border-radius: 8px;
-                        Text { x: 10px; width: parent.width - 20px; height: parent.height; text: row; color: root.ink; vertical-alignment: center; overflow: elide; }
-                    }
-                }
-                if root.page == 7: VerticalLayout {
-                    spacing: 9px;
-                    Text { text: "Keep related testing work together. Projects are saved offline on your computer."; color: root.muted; wrap: word-wrap; }
-                    name := LineEdit { placeholder-text: "Project name"; }
-                    description := LineEdit { placeholder-text: "Description (optional)"; }
-                    Button { text: "Save project"; enabled: name.text != ""; clicked => {root.save-project(name.text, description.text);} }
-                    Text { text: root.status; color: root.muted; wrap: word-wrap; }
-                }
-                if root.page == 7: ListView {
-                    vertical-stretch: 1;
-                    for row in root.projects: Rectangle {
-                        min-height: 40px; background: root.surface; border-radius: 8px;
-                        Text { x: 10px; width: parent.width - 20px; height: parent.height; text: row; color: root.ink; vertical-alignment: center; overflow: elide; }
-                    }
-                }
-                if root.page == 8: VerticalLayout {
+   }
+   if root.page==0: Text{text:"Allowances can be shared across accounts/projects. A reported scope is not proof of generation access. Unknown is not zero.";color:root.muted;font-size:10px;wrap:word-wrap;}
+   if root.page!=0: HorizontalLayout{height:35px;Text{text:root.page==1?(root.rename-mode?"Rename saved key":"Add API key"):root.page-names[root.page];color:root.ink;font-size:24px;font-weight:750;horizontal-stretch:1;}Button{text:"Back to keys";clicked=>{root.page=0;root.compact-detail=false;}}}
+   if root.page==1: Rectangle{background:root.surface;border-radius:12px;border-width:1px;border-color:root.outline;vertical-stretch:1;
+    VerticalLayout{padding:20px;spacing:12px;
+     Text{text:root.rename-mode?"Change only the label. Existing key, history and quota remain intact. To replace a secret, add the new key then remove the retired key.":"Choose the matching provider, enter a label, then paste your complete secret. Keys remain protected on this Windows user account.";color:root.muted;wrap:word-wrap;}
+     label:=LineEdit{placeholder-text:"Key label";text:root.rename-mode?root.selected-name:"";}
+     if !root.rename-mode: VerticalLayout{spacing:8px;
+      choose:=ComboBox{model:["Groq","Google Gemini","OpenRouter","Airforce","Cohere","NaraRouter","SambaNova"];current-index:0;}
+      HorizontalLayout{keyfield:=LineEdit{placeholder-text:"Paste provider API key";input-type:root.show-secret?InputType.text:InputType.password;}Button{text:root.show-secret?"Hide":"Show";clicked=>{root.show-secret=!root.show-secret;}}}
+      Action{label:"Save new key";fill:#83451f;fg:white;edge:#83451f;available:!root.busy&&!root.transfer-busy&&label.text!=""&&keyfield.text!="";activate=>{root.save-key(choose.current-value,label.text,keyfield.text);keyfield.text="";root.show-secret=false;}}
+     }
+     if root.rename-mode: Action{label:"Save label";fill:#83451f;fg:white;edge:#83451f;available:!root.busy&&!root.transfer-busy&&label.text!="";activate=>{root.rename-key(root.selected-id,label.text);}}
+     Text{text:root.vault-status;color:root.warning;wrap:word-wrap;}Rectangle{vertical-stretch:1;}
+    }
+   }
+   if root.page==2: Text{text:"Provider dashboards open only official sites. No key is sent to the browser.";color:root.muted;wrap:word-wrap;}
+   if root.page==2: ListView{vertical-stretch:1;for provider in root.provider-rows: Rectangle{min-height:84px;background:root.surface;border-width:1px;border-color:root.outline;border-radius:8px;HorizontalLayout{padding:10px;spacing:9px;VerticalLayout{horizontal-stretch:1;spacing:4px;Text{text:provider.name;color:root.ink;font-weight:700;}Text{text:provider.detail;color:root.muted;wrap:word-wrap;}}Button{text:"Dashboard";clicked=>{root.open-dashboard(provider.name);}}}}}
+   if root.page==3: Text{text:"Saved model lists by key. A listing does not prove generation access or pricing.";color:root.muted;wrap:word-wrap;}
+   if root.page==3: ListView{vertical-stretch:1;for model in root.models: Rectangle{height:36px;background:root.surface;Text{x:8px;width:parent.width - 16px;height:parent.height;text:model;color:root.ink;vertical-alignment:center;overflow:elide;}}}
+   if root.page==4||root.page==5: Text{text:"Compare local provider snapshots by scope and unit. Shared allowances are not summed; different windows aren't ranked.";color:root.muted;wrap:word-wrap;}
+   if root.page==4||root.page==5: ListView{vertical-stretch:1;for row in root.quota-rows: Rectangle{min-height:95px;background:root.surface;border-radius:8px;border-width:1px;border-color:root.outline;VerticalLayout{padding:10px;spacing:5px;Text{text:row.title;color:root.ink;font-weight:700;wrap:word-wrap;}Text{text:row.detail;color:root.muted;wrap:word-wrap;}}}}
+   if root.page==6: Text{text:"Local observed check history only. Use My keys / selected-key history for one key and comparable-interval trends.";color:root.muted;wrap:word-wrap;}
+   if root.page==6: ListView{vertical-stretch:2;for row in root.quota-history: Rectangle{min-height:94px;background:root.surface;border-radius:8px;border-width:1px;border-color:root.outline;VerticalLayout{padding:10px;spacing:5px;Text{text:row.title;color:root.ink;font-weight:700;wrap:word-wrap;}Text{text:row.detail;color:root.muted;wrap:word-wrap;}}}}
+   if root.page==6: Text{text:"Earlier local connection checks and simulations";color:root.ink;font-weight:700;}
+   if root.page==6: ListView{vertical-stretch:1;for row in root.history: Rectangle{height:42px;background:root.surface;Text{x:8px;width:parent.width - 16px;height:parent.height;text:row;color:root.ink;vertical-alignment:center;overflow:elide;}}}
+   if root.page==7: VerticalLayout{spacing:8px;Text{text:"Keep related testing work together. Projects stay offline.";color:root.muted;}name:=LineEdit{placeholder-text:"Project name";}desc:=LineEdit{placeholder-text:"Description (optional)";}Button{text:"Save project";enabled:name.text!="";clicked=>{root.save-project(name.text,desc.text);name.text="";desc.text="";}}Text{text:root.status;color:root.muted;}}
+   if root.page==7: ListView{vertical-stretch:1;for row in root.projects: Rectangle{height:40px;background:root.surface;Text{x:8px;width:parent.width - 16px;height:parent.height;text:row;color:root.ink;vertical-alignment:center;overflow:elide;}}}
+   if root.page==9: VerticalLayout{spacing:12px;Text{text:"Practice tutorial: simulated responses only. No network request, quota or billing.";color:root.muted;wrap:word-wrap;}scenario:=ComboBox{model:["Connection works","Key rejected","Too many requests"];current-index:0;}Button{text:"Run sample test";clicked=>{root.run-practice(scenario.current-value);}}Text{text:root.result;color:root.ink;wrap:word-wrap;}Button{text:"View local history";clicked=>{root.page=6;}}Rectangle{vertical-stretch:1;}}
+   if root.page==10: HorizontalLayout{spacing:8px;Button{text:"Replay welcome tour";clicked=>{root.tour-step=1;root.page=0;root.compact-detail=false;}}Button{text:"Practice without a key";clicked=>{root.page=9;}}Button{text:"Play offline guide";clicked=>{root.open-video();}}}
+   if root.page==10: Text{text:root.help-message;color:root.muted;wrap:word-wrap;}
+   if root.page==10: LineEdit{text:root.faq-query;placeholder-text:"Search help or troubleshooting";edited(value)=>{root.search-faq(value);}}
+   if root.page==10: ListView{vertical-stretch:1;for row in root.faq: Rectangle{min-height:105px;background:root.surface;border-radius:8px;border-width:1px;border-color:root.outline;VerticalLayout{padding:10px;spacing:5px;Text{text:row.title;color:root.ink;font-weight:750;wrap:word-wrap;}Text{text:row.detail;color:root.muted;wrap:word-wrap;}}}}
+   if root.page==11: VerticalLayout{spacing:10px;Text{text:"Advanced functions stay here, outside your everyday key monitor.";color:root.muted;wrap:word-wrap;}Button{text:"Compare observed keys";clicked=>{root.page=4;}}Button{text:"All usage and quota metrics";clicked=>{root.page=5;}}Button{text:"Saved model lists";clicked=>{root.page=3;}}Button{text:"Projects";clicked=>{root.page=7;}}Button{text:"Settings · appearance and backup / restore";clicked=>{root.page=8;}}Rectangle{vertical-stretch:1;}}
+                if root.page == 8: ScrollView { vertical-stretch: 1; content-width: self.width; VerticalLayout {
                     spacing: 8px;
                     Text { text: "Appearance"; color: root.ink; font-size: 17px; font-weight: 700; }
                     HorizontalLayout {
@@ -435,10 +253,9 @@ export component TesterPreview inherits Window {
                         Button { text: "Cancel restore"; enabled: !root.transfer-busy; clicked => {root.discard-backup(); root.show-restore-password=false;} }
                     }
                     Text { text: root.transfer-busy ? "Working on your local backup…" : root.backup-status; color: root.ink; wrap: word-wrap; }
-                }
-
-                if root.page != 1 && root.page != 3 && root.page != 6 && root.page != 7: Rectangle { vertical-stretch: 1; }
-            }
-        }
-    }
+                } }
+ }
+ }
 }
+
+

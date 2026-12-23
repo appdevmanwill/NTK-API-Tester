@@ -4,11 +4,12 @@ use ntk_tester_core::Projects;
 use slint::{Model, ModelRc, SharedString, VecModel};
 mod providers;
 mod quota;
+mod monitor;
 mod vault;
 mod backup;
 
 slint::slint! {
-    export { TesterPreview, KeyRow, ProviderRow, QuotaRow } from "src/workspace.slint";
+    export { TesterPreview, KeyRow, ProviderRow, QuotaRow, MonitorRow } from "src/workspace.slint";
 }
 
 fn sync_list(ui: &TesterPreview, projects: &Projects) -> Result<(), ntk_tester_core::ProjectError> {
@@ -106,6 +107,7 @@ fn sync_quota(ui:&TesterPreview,store:&Projects)->Result<(),ntk_tester_core::Pro
     ui.set_quota_rows(ModelRc::new(VecModel::from(rows)));
     ui.set_quota_history(ModelRc::new(VecModel::from(observations)));
     ui.set_last_refresh(if latest_refresh>0 {format!("Most recent check: {}",local_time(latest_refresh)).into()} else {"No live health/quota checks yet.".into()});
+    monitor::sync(ui,store)?;
     Ok(())
 }
 
@@ -140,14 +142,52 @@ fn start_checks(ui:&TesterPreview,path:PathBuf,ids:Vec<i64>,cancel:std::sync::Ar
             if let Some(ui)=weak.upgrade(){
                 let refreshed=Projects::open_preview(&path).and_then(|s|sync_list(&ui,&s)).is_ok();
                 ui.set_busy(false);
-                ui.set_live_result(format!("{} {checked}/{total} checks. {}{} View Usage for quota and unknown values.",if stopped{"Stopped after"}else{"Finished"},if failures>0{"Some results could not be saved. "}else{""},if refreshed{""}else{"Reopen to refresh workspace."}).into());
+                ui.set_live_result(format!("{} {checked}/{total} checks. {}{} Return to My keys for quota and unknown values.",if stopped{"Stopped after"}else{"Finished"},if failures>0{"Some results could not be saved. "}else{""},if refreshed{""}else{"Reopen to refresh workspace."}).into());
             }
         });
     });
 }
+fn faq_rows(query:&str)->Vec<QuotaRow>{
+    let topics=[
+        ("1 · Add a key","My keys → Add key → choose the matching provider → enter a short label → paste the secret → Save new key. The secret stays protected on this Windows user account."),
+        ("2 · Refresh health and quota","Select a key, choose Refresh key. The app requests read-only provider metadata and supported usage data. Refresh all is sequential; Stop finishes the current check then stops."),
+        ("3 · Understand the status","Key health and allowance differ. Metadata accepted means the provider accepted a metadata request, not generation. Reported allowance applies to its named scope. Old or missing readings do not prove availability."),
+        ("4 · Read remaining and reset","Read the scope, units, observed time and reset countdown. Open all reported metrics to see separate request/token/budget counters. Different units and shared account quotas are never added."),
+        ("5 · History and trends","Open selected-key history. For comparable repeated readings in the same scope and reset window, the app shows changes since the previous observation. Local checks cannot show all use by other apps."),
+        ("6 · Back up safely","More tools → Settings → Encrypted backup. Choose a strong 12+ character passphrase and confirm it. Keep the passphrase separately. Unencrypted backups contain readable keys; use only after explicit warning."),
+        ("7 · Restore on another device","Open backup in an empty workspace and enter the original passphrase, or confirm an unencrypted file. Existing data is not overwritten. Old portable backups are supported; 0.3+ preserves quota observations."),
+        ("No quota / Not available","The provider may not report actual usage with that ordinary API key. Groq and SambaNova counters depend on response headers; Gemini project/model limits may need AI Studio. Open the official provider page."),
+        ("Could not refresh / Offline","Check your internet, retry manually, or open the provider status page. Last known readings remain marked stale. A failed check is not proof the key is expired or depleted."),
+        ("Key rejected / Access denied","Confirm you selected the correct provider and the secret is active. Do not send the secret to another provider. Replace a retired key by adding its new secret, then remove the old local entry."),
+        ("Low or limit reached","A low/zero/negative value applies only to the displayed scope. Other quotas may remain available. Wait for the known reset and refresh; if no reset is reported, use the official dashboard."),
+        ("Duplicate or rename","Exact duplicate secrets and duplicate labels for a provider are rejected locally. Rename edits only the label, preserving the key and observed history. Removing a key does not revoke it at the provider."),
+        ("Privacy / No background spending","No automatic network polling, generation or spend. Checks occur only when requested. Browser links open fixed provider pages, without passing the secret."),
+    ];
+    let q=query.trim().to_lowercase();
+    let mut rows=topics.into_iter().filter(|(t,d)|format!("{t} {d}").to_lowercase().contains(&q)).map(|(t,d)|QuotaRow{title:t.into(),detail:d.into()}).collect::<Vec<_>>();
+    if rows.is_empty(){rows.push(QuotaRow{title:"No matches".into(),detail:"Try quota, backup, key, offline, or clear the search.".into()});}
+    rows
+}
+#[cfg(windows)]
+fn windows_system_dark() -> bool {
+    use windows_sys::Win32::System::Registry::{RegGetValueW,HKEY_CURRENT_USER,RRF_RT_REG_DWORD};
+    let path:Vec<u16> = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize".encode_utf16().chain([0]).collect();
+    let name:Vec<u16> = "AppsUseLightTheme".encode_utf16().chain([0]).collect();
+    let mut value:u32=1;
+    let mut size=4u32;
+    let rc=unsafe { RegGetValueW(HKEY_CURRENT_USER,path.as_ptr(),name.as_ptr(),RRF_RT_REG_DWORD,
+        std::ptr::null_mut(),(&mut value as *mut u32).cast(),&mut size) };
+    rc==0 && value==0
+}
+#[cfg(not(windows))]
+fn windows_system_dark() -> bool { false }
 fn update_appearance(ui:&TesterPreview, db:&Projects)->Result<(),ntk_tester_core::ProjectError>{
     let mode=db.appearance()?;
+    let sys_dark = windows_system_dark();
+    ui.set_system_dark(sys_dark);
     ui.set_appearance(mode.clone().into());
+    let resolved = if mode == "dark" || (mode == "system" && sys_dark) { "dark" } else { "light" };
+    ui.invoke_sync_widget_theme(resolved.into());
     Ok(())
 }
 
@@ -357,22 +397,63 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let Some(provider) = providers::Provider::from_name(name.as_str()) else { return; };
         let saved = (|| -> Result<(),String> {
             let key = providers::review_key(secret.as_str()).map_err(str::to_owned)?;
+            if let Some(reason)=monitor::duplicate(&key_store,provider.name(),label.as_str(),key,None)?{return Err(reason.into());}
             let protected = vault::protect(key.as_bytes()).map_err(str::to_owned)?;
             if let Err(error) = key_store.save_protected_key(provider.name(),label.as_str(),&protected) {
                 let _ = vault::remove(&protected);
                 return Err(error.to_string());
             }
+            if let Some(newest)=key_store.vault_list().map_err(|e|e.to_string())?.first(){ui.set_selected_id(newest.id as i32);}
+            ui.set_search_query("".into());ui.set_monitor_filter("All keys".into());
             sync_list(&ui,&key_store).map_err(|e|e.to_string())
         })();
         ui.set_vault_status(match saved {
-            Ok(()) => "Key saved in protected device storage. Use Check health & quota to retrieve available data.".into(),
+            Ok(()) => {ui.set_page(0);ui.set_compact_detail(true); "Key saved locally. Choose Refresh key when ready.".into()},
             Err(err) => err.into(),
         });
+    });
+    let weak=ui.as_weak();let store=projects.clone();
+    ui.on_rename_key(move|id,label|{
+        let Some(ui)=weak.upgrade() else{return;};
+        if ui.get_busy()||ui.get_transfer_busy(){return}
+        let outcome=(||->Result<(),String>{
+            let row=store.vault_list().map_err(|e|e.to_string())?.into_iter().find(|k|k.id==i64::from(id)).ok_or("Saved key no longer exists")?;
+            if let Some(reason)=monitor::duplicate(&store,&row.provider,label.as_str(),"",Some(row.id))?{return Err(reason.into())}
+            store.rename_key(row.id,label.as_str()).map_err(|e|e.to_string())?;
+            sync_list(&ui,&store).map_err(|e|e.to_string())?;
+            Ok(())
+        })();
+        ui.set_vault_status(match outcome{Ok(())=>{ui.set_page(0);"Label updated; key and observations preserved.".into()},Err(e)=>e.into()});
+    });
+    let weak=ui.as_weak();let store=projects.clone();
+    ui.on_select_key(move|id|if let Some(ui)=weak.upgrade(){ui.set_selected_id(id);ui.set_delete_id(-1);ui.set_detail_expanded(false);ui.set_detail_history(false);let _=monitor::sync(&ui,&store);});
+    let weak=ui.as_weak();let store=projects.clone();
+    ui.on_apply_filter(move|query,filter|if let Some(ui)=weak.upgrade(){ui.set_search_query(query);ui.set_monitor_filter(filter);ui.set_delete_id(-1);let _=monitor::sync(&ui,&store);});
+    ui.set_tour_step(if projects.guide_completed()?{0}else{1});
+    let weak=ui.as_weak();let store=projects.clone();
+    ui.on_finish_tour(move||if let Some(ui)=weak.upgrade(){if store.finish_guide().is_ok(){ui.set_tour_step(0);}else{ui.set_help_message("Could not save the welcome preference. Replay is always available from Help.".into());ui.set_tour_step(0);}});
+    ui.set_faq(ModelRc::new(VecModel::from(faq_rows(""))));
+    let weak=ui.as_weak();
+    ui.on_search_faq(move|query|if let Some(ui)=weak.upgrade(){ui.set_faq_query(query.clone());ui.set_faq(ModelRc::new(VecModel::from(faq_rows(query.as_str()))));});
+    let weak=ui.as_weak();
+    ui.on_open_video(move||{
+        if let Some(ui)=weak.upgrade(){
+            let outcome=(||->Result<(),Box<dyn std::error::Error>>{
+                let exe=env::current_exe()?;let base=exe.parent().ok_or("No app folder")?.canonicalize()?;
+                let video=base.join("tutorials").join("NTK-Getting-Started.mp4").canonicalize()?;
+                if !video.starts_with(&base)||!video.is_file(){return Err("Guide not available".into());}
+                #[cfg(windows)] {std::process::Command::new("explorer.exe").arg(&video).spawn()?;}
+                #[cfg(not(windows))] {std::process::Command::new("xdg-open").arg(&video).spawn()?;}
+                Ok(())
+            })();
+            ui.set_help_message(if outcome.is_ok(){"Opening the offline video on your device.".into()}else{"Offline video is not present or could not open. Use the written steps and replayable tour below.".into()});
+        }
     });
     let weak = ui.as_weak();
     let key_store = projects.clone();
     ui.on_remove_key(move |id| {
         let Some(ui) = weak.upgrade() else { return; };
+        if ui.get_busy()||ui.get_transfer_busy(){return;}
         let result = (|| -> Result<(), String> {
             let (_, protected) = key_store.protected_key(id.into()).map_err(|e|e.to_string())?;
             vault::remove(&protected).map_err(str::to_owned)?;
@@ -407,7 +488,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if let Some(ui)=weak.upgrade(){if matches!(ui.get_page(),0|4|5) && !ui.get_busy(){let _=sync_quota(&ui,&keys);}}
     });
     if smoke {
-        for section in 0..=9 {
+        for section in 0..=11 {
             ui.set_page(section);
             assert_eq!(ui.get_page(),section);
         }
@@ -419,8 +500,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ui.invoke_run_practice("Connection works".into());
         ui.invoke_set_theme("dark".into());
         for provider in ["Groq","Google Gemini","OpenRouter","Airforce","Cohere","NaraRouter","SambaNova"] {
-            ui.invoke_save_key(provider.into(),"Dummy key".into(),"dummy-fixture-only-not-valid".into());
+            ui.invoke_save_key(provider.into(),"Dummy key".into(),format!("dummy-fixture-only-not-valid-{}",provider.replace(" ","-")).into());
         }
+        ui.invoke_finish_tour(); assert_eq!(ui.get_tour_step(),0);
+        assert!(projects.guide_completed()?);
+        assert_eq!(ui.get_monitor_rows().row_count(),7);
+        ui.invoke_apply_filter("Groq".into(),"All keys".into());assert_eq!(ui.get_monitor_rows().row_count(),1);
+        let chosen=ui.get_selected_id();
+        ui.invoke_rename_key(chosen,"Renamed Groq".into());
+        assert_eq!(projects.vault_list()?.iter().find(|k|k.id==chosen as i64).unwrap().label,"Renamed Groq");
+        ui.invoke_save_key("Groq".into(),"Duplicate".into(),"dummy-fixture-only-not-valid-Groq".into());assert!(ui.get_vault_status().contains("already saved"));
+        ui.invoke_apply_filter("".into(),"All keys".into());
         assert_eq!(ui.get_projects().row_count(),1);
         assert_eq!(ui.get_keys().row_count(),7);
         assert_eq!(ui.get_history().row_count(),1);
@@ -428,7 +518,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let reopened = Projects::open_preview(&database)?;
         assert_eq!(reopened.list()?[0].name,"Native fixture");
         assert!(reopened.dark_mode()?);
-        let key_id=reopened.vault_list()?[0].id;
+        let key_id=reopened.vault_list()?.iter().find(|k|k.provider=="OpenRouter").ok_or("OpenRouter fixture missing")?.id;
         let fixture=ntk_tester_core::quota::Snapshot{credential_id:key_id,time_unix_ms:quota::now()-1000,health:"Synthetic metadata accepted".into(),source:"Synthetic fixture".into(),note:"No network".into(),metrics:vec![ntk_tester_core::quota::Metric{label:"Daily requests".into(),scope:"Synthetic scope".into(),unit:"requests".into(),used:Some(50.0),limit:Some(50.0),remaining:Some(0.0),reset_unix_ms:Some(quota::now()+3600000)}]};
         reopened.record_quota(&fixture)?;
         let mut failed=fixture.clone();failed.time_unix_ms=quota::now();failed.health="Synthetic network failure".into();failed.metrics.clear();reopened.record_quota(&failed)?;
@@ -439,10 +529,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let portable=backup::snapshot(&reopened)?; assert_eq!(portable.quota_snapshots.len(),2);
         let bytes=backup::encode(&portable,Some("synthetic transfer passphrase"))?;
         assert_eq!(backup::decode(&bytes,Some("synthetic transfer passphrase"))?.quota_snapshots[0],fixture);
+        assert_eq!(backup::decode(&backup::encode(&portable,None)?,None)?.quota_snapshots,portable.quota_snapshots);
+        let at=chrono::DateTime::parse_from_rfc3339("2026-12-23T12:00:00Z").unwrap().timestamp_millis();
+        assert!(providers::expiry_status(&serde_json::json!({"expires_at":null}),at).is_none());
+        assert_eq!(providers::expiry_status(&serde_json::json!({"expires_at":"2026-12-23T11:00:00Z"}),at),Some("Provider reports key expiry passed."));
+        assert_eq!(providers::expiry_status(&serde_json::json!({"expires_at":"2026-12-24T10:00:00Z"}),at),Some("Key authenticated; expiry within 24h."));
+        let mut mixed=fixture.clone();mixed.time_unix_ms=quota::now()+1;mixed.health="Key authenticated. No generation attempted.".into();mixed.metrics=vec![
+            ntk_tester_core::quota::Metric{label:"Free-model daily requests".into(),scope:"Account policy; exemptions may apply".into(),unit:"requests".into(),used:Some(13.0),limit:Some(50.0),remaining:Some(37.0),reset_unix_ms:Some(quota::now()+60000)},
+            ntk_tester_core::quota::Metric{label:"Effective enforced budget".into(),scope:"Workspace budget".into(),unit:"USD".into(),used:Some(12.0),limit:Some(10.0),remaining:Some(-2.0),reset_unix_ms:Some(quota::now()+60000)}];
+        reopened.record_quota(&mixed)?;ui.invoke_select_key(key_id as i32);sync_list(&ui,&reopened)?;
+        assert!(ui.get_selected_scope().contains("Workspace budget"));assert_eq!(ui.get_selected_remaining(),"-2");assert_eq!(ui.get_selected_health(),"Key authenticated");
+        assert!(ui.get_selected_metrics().iter().any(|r|r.title.contains("Free-model")&&r.detail.contains("37")));
+        assert_eq!(ui.get_monitor_attention(),1);assert_eq!(ui.get_monitor_unknown(),6);
+        ui.invoke_apply_filter("".into(),"Limit reached".into());assert_eq!(ui.get_monitor_rows().row_count(),1);
+        ui.invoke_apply_filter("".into(),"Quota unknown".into());assert_eq!(ui.get_monitor_rows().row_count(),6);
+        ui.invoke_apply_filter("".into(),"All keys".into());
+        ui.invoke_search_faq("backup".into());assert!(ui.get_faq().row_count()>0 && ui.get_faq().iter().any(|r|r.title.contains("Back up")));
+        ui.invoke_search_faq("xyzz-not-found".into());assert_eq!(ui.get_faq().row_data(0).unwrap().title,"No matches");
         for first in reopened.vault_list()? {
             assert!(providers::Provider::from_name(&first.provider).is_some());
             let (_, encrypted) = reopened.protected_key(first.id)?;
-            assert_eq!(vault::unprotect(&encrypted)?.as_slice(),b"dummy-fixture-only-not-valid");
+            assert_eq!(vault::unprotect(&encrypted)?.as_slice(),format!("dummy-fixture-only-not-valid-{}",first.provider.replace(" ","-")).as_bytes());
             ui.invoke_remove_key(i32::try_from(first.id)?);
         }
         assert!(reopened.vault_list()?.is_empty()); assert!(reopened.quota_history()?.is_empty());
@@ -478,8 +585,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         drop(ui);
         fs::remove_file(database)?;
         fs::remove_dir(folder)?;
-        println!("Verified native ten-section state, offline project/history/theme, seven protected dummy keys, actual quota snapshot persistence, unknown/stale/depleted states, encrypted backup and deletion.");
+        println!("Verified native twelve-section state, offline project/history/theme, seven protected dummy keys, actual quota snapshot persistence, unknown/stale/depleted states, encrypted backup and deletion.");
         return Ok(());
+    }
+    #[cfg(windows)]
+    {
+        // The initial portable window should fit the laptop work area, not cascade off-screen.
+        ui.window().set_position(slint::LogicalPosition::new(24., 24.));
     }
     ui.run()?;
     Ok(())

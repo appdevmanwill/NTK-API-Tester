@@ -145,6 +145,22 @@ impl Projects {
             params![provider,label,protected])?;
         Ok(())
     }
+    pub fn rename_key(&self,id:i64,label:&str)->Result<(),ProjectError>{
+        let label=label.trim();
+        if label.is_empty() || label.chars().count()>60 || label.chars().any(char::is_control){
+            return Err(ProjectError::Invalid("Use a key label of 1 to 60 characters."));
+        }
+        let changed=self.0.execute("UPDATE native_vault SET label=?1 WHERE id=?2",params![label,id])?;
+        if changed!=1{return Err(ProjectError::Invalid("Saved key no longer exists."));}
+        Ok(())
+    }
+    pub fn guide_completed(&self)->Result<bool,ProjectError>{
+        Ok(self.0.query_row("SELECT EXISTS(SELECT 1 FROM preview_settings WHERE name='guide-completed' AND value='yes')",[],|r|r.get(0))?)
+    }
+    pub fn finish_guide(&self)->Result<(),ProjectError>{
+        self.0.execute("INSERT INTO preview_settings(name,value) VALUES('guide-completed','yes') ON CONFLICT(name) DO UPDATE SET value='yes'",[])?;
+        Ok(())
+    }
     pub fn vault_list(&self) -> Result<Vec<VaultEntry>, ProjectError> {
         let mut query = self.0.prepare("SELECT v.id,v.provider,v.label,p.name FROM native_vault v LEFT JOIN native_preview_projects p ON p.local_id=v.project_id ORDER BY v.id DESC")?;
         Ok(query.query_map([], |r| Ok(VaultEntry { id:r.get(0)?,provider:r.get(1)?,label:r.get(2)?,project_title:r.get(3)? }))?

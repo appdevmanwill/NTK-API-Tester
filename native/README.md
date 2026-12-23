@@ -4,6 +4,8 @@ This directory contains the standalone Windows, Linux and Android apps. The brow
 
 ## Windows x64
 
+The approved Windows v0.4.2 portable release adds a split key monitor, percentage gauges, reset countdowns, help and offline guidance. This source includes the exact reviewed desktop changes. Linux, Android and Windows Setup downloads remain at v0.3.0; build and test those platforms independently before updating. The Cargo package version remains 0.4.0 internally; the reviewed UI and release tag identify the 0.4.2 revision.
+
 Install stable Rust, the Microsoft C++ Build Tools and Windows SDK for the MSVC target, or use the GNU/LLVM build script with the dependencies and tool locations it documents. From the repository root:
 
     cargo test --locked --manifest-path native/core/Cargo.toml
