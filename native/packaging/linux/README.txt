@@ -14,3 +14,5 @@ Supported live checks: Groq, Google Gemini, OpenRouter, Airforce, Cohere, NaraRo
 No cloud sync, Firebase, web demo, or paid generation requests. Workspace backup and restore work with a file you control. Choose password-encrypted export for regular use; an unencrypted backup is openly readable and may contain API keys. Store it only in a trusted location. Never share backup files or passwords.
 Built with Slint: https://slint.dev/
 
+
+0.3+: Usage shows provider-reported observations, not inferred zeros or external request history. Restore quota backups into 0.3+; older versions may not preserve the new observations.

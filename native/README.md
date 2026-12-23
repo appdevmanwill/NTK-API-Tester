@@ -23,4 +23,4 @@ Use the Gradle and SDK versions in native/android. Build your own debug APK for 
 
 Choose encrypted or unencrypted. For encrypted backups, keep your passphrase separately. There is no password-recovery service. Anyone who obtains an unencrypted file can read and use the keys inside it, even if you made the file offline. Move the file yourself, restore into a new workspace, and verify the projects, keys and history before removing the original. The app neither uploads your backup file nor restores it automatically. Avoid shared or synced folders for unencrypted files. Restored keys are protected by the receiving device. This is transfer, not synchronization.
 
-For downloads, exact checksums, tested platforms, and known limitations, see the native release on GitHub.
+For the health/usage dashboard, scope, reset behavior and each provider's limitations, see [the monitoring guide](docs/USAGE-MONITOR.md). For downloads, exact checksums, tested platforms, and known limitations, see the native release on GitHub.

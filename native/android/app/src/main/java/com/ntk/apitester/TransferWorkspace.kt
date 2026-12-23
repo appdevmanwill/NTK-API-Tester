@@ -9,7 +9,7 @@ object TransferWorkspace {
     data class Key(val id:Int,val label:String,val provider:String,val project:Int?,val secret:String)
     data class Event(val kind:String,val label:String,val status:String,val time:Long,val key:Int?,val count:Int)
     data class Model(val key:Int,val name:String)
-    data class Data(val appearance:String,val projects:List<Project>,val keys:List<Key>,val history:List<Event>,val models:List<Model>)
+    data class Data(val appearance:String,val projects:List<Project>,val keys:List<Key>,val history:List<Event>,val models:List<Model>,val quotaSnapshots:List<QuotaSnapshot> = emptyList())
     private fun str(o:JSONObject,key:String,max:Int,required:Boolean=true,multi:Boolean=false):String {
         val s=o.get(key) as? String ?: error("Invalid backup field")
         require(s.codePointCount(0,s.length)<=max&&(!required||s.isNotEmpty()))
@@ -65,7 +65,10 @@ object TransferWorkspace {
         }
         val models=rows(root,"models",10000){Model(id(it,"credentialId"),str(it,"name",256)).also { m->require(m.key in ks) }}
         require(models.distinct().size==models.size)
-        return Data(appearance,projects,keys,history,models)
+        val snapshots=if(root.has("quotaSnapshots"))rows(root,"quotaSnapshots",Quota.MAX_SNAPSHOTS){
+            Quota.parseSnapshot(it).also { s->require(s.credentialId.toInt() in ks) }
+        }else emptyList()
+        return Data(appearance,projects,keys,history,models,snapshots)
     }
     private fun ob(vararg kv:Pair<String,Any?>)=JSONObject().apply{kv.forEach { (k,v)->put(k,v?:JSONObject.NULL) }}
     private fun <T> table(rows:List<T>,fn:(T)->JSONObject)=JSONArray().apply { rows.forEach { put(fn(it)) } }
@@ -81,14 +84,18 @@ object TransferWorkspace {
                 buildList{while(c.moveToNext())add(ob("credentialId" to c.getLong(0),"name" to c.getString(1)))}
             }
             require(history.size<=10000&&models.size<=10000)
-            val result=ob("schema" to 1,"appearance" to appearance,
+            val root=ob("schema" to 1,"appearance" to appearance,
                 "projects" to table(p){ob("id" to it.id,"title" to it.title,"description" to it.description)},
                 "keys" to table(k){row->
                     val raw=vault.readKey(row.id)
                     try{ob("id" to row.id,"label" to row.label,"provider" to row.provider,"projectId" to row.project.takeIf{it>0},"secret" to raw.decodeToString(throwOnInvalidSequence=true))}
                     finally{raw.fill(0)}
                 },
-                "history" to table(history){it},"models" to table(models){it}).toString().encodeToByteArray()
+                "history" to table(history){it},"models" to table(models){it})
+            val snapshots=vault.allQuotaSnapshots()
+            require(snapshots.size<=Quota.MAX_SNAPSHOTS)
+            if(snapshots.isNotEmpty())root.put("quotaSnapshots",table(snapshots){Quota.snapshotJson(it)})
+            val result=root.toString().encodeToByteArray()
             try{decode(result)}catch(e:Exception){result.fill(0);throw e}
             db.setTransactionSuccessful()
             return result
@@ -97,15 +104,17 @@ object TransferWorkspace {
     fun restore(vault:Vault,data:Data){
         val db=vault.writableDatabase;db.beginTransaction()
         try{
-            require(listOf("projects","credentials","history","models").all{t->db.rawQuery("SELECT 1 FROM "+t+" LIMIT 1",null).use{!it.moveToFirst()}})
+            require(listOf("projects","credentials","history","models","quota_snapshots").all{t->db.rawQuery("SELECT 1 FROM "+t+" LIMIT 1",null).use{!it.moveToFirst()}})
             data.projects.forEach{p->db.insertOrThrow("projects",null,ContentValues().apply{put("id",p.id);put("title",p.title);put("description",p.description)})}
             data.keys.forEach{k->vault.saveKey(k.label,k.provider,k.project?.toLong()?:0,k.secret,k.id.toLong())}
             data.history.forEach{h->db.insertOrThrow("history",null,ContentValues().apply{
                 put("label",h.label);put("status",h.status);put("moment",h.time);put("kind",h.kind);put("model_count",h.count);h.key?.let{put("credential",it)}
             })}
             data.models.forEach{m->db.insertOrThrow("models",null,ContentValues().apply{put("credential",m.key);put("name",m.name)})}
+            data.quotaSnapshots.forEach{vault.insertQuota(db,it)}
             db.setTransactionSuccessful()
         }finally{db.endTransaction()}
     }
 }
+
 

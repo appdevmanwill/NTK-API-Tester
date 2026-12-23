@@ -4,7 +4,7 @@ set -euo pipefail
 out="${1:?Specify the output directory}"
 exe="${2:?Specify the tested executable}"
 app="ntk-api-tester"
-version="0.2.0~preview1"
+version="0.3.0~preview1"
 label="NTK-API-Tester-Linux-x86_64"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 png="$here/../../assets/ntk-emerald-key.png"

@@ -1,5 +1,7 @@
 import { Button, CheckBox, ComboBox, LineEdit, ListView, VerticalBox, HorizontalBox, Palette } from "std-widgets.slint";
 export struct KeyRow { id: int, caption: string, supported: bool }
+export struct ProviderRow { name: string, detail: string }
+export struct QuotaRow { title: string, detail: string }
 
 component NavItem inherits Rectangle {
     in property <string> label;
@@ -64,6 +66,11 @@ export component TesterPreview inherits Window {
     in property <[string]> history;
     in property <[KeyRow]> keys;
     in property <[string]> models;
+    in property <[ProviderRow]> provider-rows;
+    in property <[QuotaRow]> quota-summary;
+    in property <[QuotaRow]> quota-rows;
+    in property <[QuotaRow]> quota-history;
+    in property <string> last-refresh;
     in property <int> practice-count;
     in property <int> connection-count;
     in property <string> live-result: "";
@@ -83,7 +90,7 @@ export component TesterPreview inherits Window {
     in-out property <bool> show-confirmation: false;
     in-out property <bool> show-restore-password: false;
     in-out property <int> page: 0;
-    in property <[string]> page-names: ["Dashboard","API Keys","Providers","Models","Compare","Usage","History","Projects","Settings"];
+    in property <[string]> page-names: ["Dashboard","API Keys","Providers","Models","Compare","Usage","History","Projects","Settings","Practice tutorial"];
     private property <color> paper: dark ? #0c1d17 : #f3f8f4;
     private property <color> surface: dark ? #142820 : #ffffff;
     private property <color> ink: dark ? #f1fbf5 : #172e25;
@@ -99,6 +106,9 @@ export component TesterPreview inherits Window {
     callback discard-backup();
     callback save-key(string, string, string);
     callback test-key(int);
+    callback check-all();
+    callback cancel-checks();
+    callback open-dashboard(string);
     callback remove-key(int);
 
     HorizontalLayout {
@@ -136,8 +146,9 @@ export component TesterPreview inherits Window {
                 SectionName { text: "MANAGE"; }
                 NavItem { label: "Projects"; symbol: "▱"; selected: root.page == 7; activate => {root.page = 7;} }
                 NavItem { label: "Settings"; symbol: "⚙"; selected: root.page == 8; activate => {root.page = 8;} }
+                NavItem { label: "Practice tutorial"; symbol: "?"; selected: root.page == 9; activate => {root.page = 9;} }
                 Rectangle { vertical-stretch: 1; }
-                Text { text: "NATIVE PREVIEW"; color: #a5c8b5; font-size: 10px; height: 28px; vertical-alignment: center; }
+                Text { text: "NATIVE PREVIEW 0.3.0"; color: #a5c8b5; font-size: 10px; height: 28px; vertical-alignment: center; }
             }
         }
 
@@ -159,49 +170,64 @@ export component TesterPreview inherits Window {
                 spacing: 12px;
                 Text { text: root.page-names[root.page]; color: root.ink; font-size: 27px; font-weight: 750; }
                 if root.page == 0: Rectangle {
-                    height: 170px;
+                    height: 142px;
                     background: #173d31;
                     border-radius: 16px;
                     VerticalLayout {
                         padding: 20px;
                         spacing: 6px;
                         Text { text: "GET STARTED"; color: #c6f579; font-size: 11px; font-weight: 720; }
-                        Text { text: "Know which APIs work."; color: #f2fbf6; font-size: 25px; font-weight: 760; wrap: word-wrap; }
-                        Text { text: "Practice a connection test without an API key. Nothing is sent or billed."; color: #c5dfd1; wrap: word-wrap; }
+                        Text { text: "Know your key health and allowance."; color: #f2fbf6; font-size: 25px; font-weight: 760; wrap: word-wrap; }
+                        Text { text: "Refresh saved keys for read-only metadata and provider-reported quota. No generation or automatic polling."; color: #c5dfd1; wrap: word-wrap; }
                         HorizontalLayout {
                             spacing: 8px;
                             Button { text: "Add API key"; clicked => {root.page = 1;} }
-                            Button { text: "Try a demo"; clicked => {root.page = 2;} }
+                            Button { text: "Open Usage"; clicked => {root.page = 5;} }
                             Button { text: "Open Projects"; clicked => {root.page = 7;} }
                             Rectangle { horizontal-stretch: 1; }
                         }
                     }
                 }
-                if root.page == 0 || root.page == 5: HorizontalLayout {
+                if root.page == 0: HorizontalLayout {
                     spacing: 8px;
-                    StatCard { label: "Projects"; value: "" + root.projects.length; surface: root.surface; ink: root.ink; muted: root.muted; outline: root.outline; }
-                    StatCard { label: "Practice tests"; value: "" + root.practice-count; surface: root.surface; ink: root.ink; muted: root.muted; outline: root.outline; }
-                    StatCard { label: "Provider checks"; value: "" + root.connection-count; surface: root.surface; ink: root.ink; muted: root.muted; outline: root.outline; }
+                    StatCard { label: "Saved keys"; value: "" + root.keys.length; surface: root.surface; ink: root.ink; muted: root.muted; outline: root.outline; }
+                    StatCard { label: "Health & quota snapshots"; value: "" + root.quota-history.length; surface: root.surface; ink: root.ink; muted: root.muted; outline: root.outline; }
+                    StatCard { label: "Local connection checks"; value: "" + root.connection-count; surface: root.surface; ink: root.ink; muted: root.muted; outline: root.outline; }
                 }
                 if root.page == 0: HorizontalLayout {
                     spacing: 8px;
                     Button { text: "View history"; clicked => {root.page = 6;} }
-                    Button { text: "Appearance"; clicked => {root.page = 8;} }
+                    Button { text: "Check all keys"; enabled: !root.busy && !root.transfer-busy && root.keys.length > 0; clicked => {root.check-all();} }
+                    if root.busy: Button { text: "Stop after current"; clicked => {root.cancel-checks();} }
                     Rectangle { horizontal-stretch: 1; }
                 }
+                if root.page == 0 || root.page == 4 || root.page == 5: Text { text: root.last-refresh; color: root.muted; wrap: word-wrap; }
+                if root.page == 0 || root.page == 4 || root.page == 5: Text { text: root.live-result; color: root.ink; wrap: word-wrap; }
+                if root.page == 0: ListView {
+                    vertical-stretch: 1;
+                    for row in root.quota-summary: Rectangle {
+                        min-height: 70px; background: root.surface; border-radius: 8px;
+                        VerticalLayout { padding: 8px; spacing: 4px;
+                            Text { text: row.title; color: root.ink; font-weight: 650; wrap: word-wrap; }
+                            Text { text: row.detail; color: root.muted; wrap: word-wrap; }
+                        }
+                    }
+                }
+                if root.page == 0 && root.keys.length == 0: Text { text: "No keys saved. Add a key to inspect health and quota."; color: root.muted; wrap: word-wrap; }
                 if root.page == 1: VerticalLayout {
                     spacing: 8px;
-                    Text { text: "Save a key to this device. Check connection sends no generation prompt."; color: root.muted; wrap: word-wrap; }
+                    Text { text: "Save a key to this device. Check health & quota uses only read-only provider metadata."; color: root.muted; wrap: word-wrap; }
                     service := ComboBox { model: ["Groq","Google Gemini","OpenRouter","Airforce","Cohere","NaraRouter","SambaNova"]; current-index: 0; }
                     label := LineEdit { placeholder-text: "Key label, e.g. Studio test key"; }
                     secret := LineEdit { placeholder-text: "Provider API key"; input-type: password; }
                     HorizontalLayout {
                         spacing: 8px;
                         Button {
-                            text: "Save key"; enabled: !root.busy && label.text != "" && secret.text != "";
+                            text: "Save key"; enabled: !root.busy && !root.transfer-busy && label.text != "" && secret.text != "";
                             clicked => {root.save-key(service.current-value,label.text,secret.text); secret.text = "";}
                         }
-                        Button { text: "Practice without a key"; clicked => {root.page = 2;} }
+                        Button { text: "Check all"; enabled: !root.busy && !root.transfer-busy && root.keys.length > 0; clicked => {root.check-all();} }
+                        if root.busy: Button { text: "Stop"; clicked => {root.cancel-checks();} }
                         Rectangle { horizontal-stretch: 1; }
                     }
                     Text { text: root.vault-status; color: root.muted; wrap: word-wrap; }
@@ -214,7 +240,7 @@ export component TesterPreview inherits Window {
                         HorizontalLayout {
                             spacing: 6px; padding: 5px;
                             Text { text: entry.caption; color: root.ink; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; }
-                            Button { text: entry.supported ? "Check connection" : "Unsupported"; enabled: !root.busy && entry.supported; clicked => {root.test-key(entry.id);} }
+                            Button { text: entry.supported ? "Check health & quota" : "Unsupported"; enabled: !root.busy && !root.transfer-busy && entry.supported; clicked => {root.test-key(entry.id);} }
                             Button {
                                 enabled: !root.busy; text: root.delete-id == entry.id ? "Confirm remove?" : "Remove";
                                 clicked => {
@@ -226,13 +252,27 @@ export component TesterPreview inherits Window {
                         }
                     }
                 }
-                if root.page == 2 || root.page == 4: VerticalLayout {
+                if root.page == 2: Text { text: "Available provider metrics and limits. Dashboard opens the official site only; your saved key is not sent to the browser."; color: root.muted; wrap: word-wrap; }
+                if root.page == 2: ListView {
+                    vertical-stretch: 1;
+                    for provider in root.provider-rows: Rectangle {
+                        min-height: 96px; background: root.surface; border-radius: 8px;
+                        HorizontalLayout { padding: 8px; spacing: 10px;
+                            VerticalLayout { horizontal-stretch: 1; spacing: 4px;
+                                Text { text: provider.name; color: root.ink; font-weight: 650; }
+                                Text { text: provider.detail; color: root.muted; wrap: word-wrap; }
+                            }
+                            Button { text: "Dashboard"; clicked => {root.open-dashboard(provider.name);} }
+                        }
+                    }
+                }
+                if root.page == 9: VerticalLayout {
                     spacing: 10px;
-                    Text { text: root.page == 2 ? "Supported live checks: Groq, Google Gemini, OpenRouter, Airforce, Cohere, NaraRouter and SambaNova. Open API Keys to save and check your key. Practice below makes no real request." : "Practice how different results are reported. Live model comparison is not connected in this preview."; color: root.muted; wrap: word-wrap; }
+                    Text { text: "Practice tutorial: simulated results only. No real provider request, quota or billing."; color: root.muted; wrap: word-wrap; }
                     scenario := ComboBox { model: ["Connection works","Key rejected","Too many requests"]; current-index: 0; }
                     Button { text: "Run sample test"; clicked => {root.run-practice(scenario.current-value);} }
                     Text { text: root.result; color: root.ink; wrap: word-wrap; }
-                    Button { text: "View practice history"; clicked => {root.page = 6;} }
+                    Button { text: "View local history"; clicked => {root.page = 6;} }
                 }
                 if root.page == 3: Text { text: root.models.length == 0 ? "No saved model results. Check a saved key to request the provider model list (OpenRouter checks key metadata only)." : "Saved model lists by key. A listing does not prove generation access or pricing."; color: root.muted; wrap: word-wrap; }
                 if root.page == 3: Button { text: "Open API Keys"; clicked => {root.page = 1;} }
@@ -243,12 +283,47 @@ export component TesterPreview inherits Window {
                         Text { x: 10px; width: parent.width - 20px; height: parent.height; text:model; color:root.ink; vertical-alignment:center; overflow:elide; }
                     }
                 }
-                if root.page == 5: Text { text: "These are connection and practice counts, not model-token usage or provider billing. No generation runs are enabled."; color: root.muted; wrap: word-wrap; }
-                if root.page == 6: Text { text: root.history.length == 0 ? "No results yet." : "Connection checks are shown first; simulated results are marked Practice."; color: root.muted; wrap: word-wrap; }
+                if root.page == 4 || root.page == 5: Text {
+                    text: root.page == 4 ? "Compare actual snapshots by saved key, metric, scope and unit. Different units/windows aren't ranked or combined. Unknown is not zero." : "Provider-reported usage and quota snapshots only. Reset countdown is local; refresh to confirm. Old or elapsed readings are marked stale. No external per-request history is inferred.";
+                    color: root.muted; wrap: word-wrap;
+                }
+                if root.page == 4 || root.page == 5: HorizontalLayout {
+                    Button { text: "Check all saved keys"; enabled: !root.busy && !root.transfer-busy && root.keys.length > 0; clicked => {root.check-all();} }
+                    Button { text: "Check one key"; clicked => {root.page = 1;} }
+                    Button { text: "Provider dashboards"; clicked => {root.page = 2;} }
+                    if root.busy: Button { text: "Stop"; clicked => {root.cancel-checks();} }
+                    Rectangle { horizontal-stretch: 1; }
+                }
+                if root.page == 4 || root.page == 5: ListView {
+                    vertical-stretch: 1;
+                    for row in root.quota-rows: Rectangle {
+                        min-height: 116px; background: root.surface; border-radius: 8px;
+                        VerticalLayout { padding: 8px; spacing: 4px;
+                            Text { text: row.title; color: root.ink; font-weight: 650; wrap: word-wrap; }
+                            Text { text: row.detail; color: root.muted; wrap: word-wrap; }
+                        }
+                    }
+                }
+                if (root.page == 4 || root.page == 5) && root.keys.length == 0: Text { text: "Add an API key to begin."; color: root.muted; }
+                if root.page == 6: Text {
+                    text: "Local observed check history only: not all requests made with this key elsewhere. Latest 300 quota snapshots shown; older checks and simulations remain in local history.";
+                    color: root.muted; wrap: word-wrap;
+                }
+                if root.page == 6: ListView {
+                    vertical-stretch: 1;
+                    for row in root.quota-history: Rectangle {
+                        min-height: 132px; background: root.surface; border-radius: 8px;
+                        VerticalLayout { padding: 8px; spacing: 4px;
+                            Text { text: row.title; color: root.ink; font-weight: 650; wrap: word-wrap; }
+                            Text { text: row.detail; color: root.muted; wrap: word-wrap; }
+                        }
+                    }
+                }
+                if root.page == 6: Text { text: "Earlier connection checks and practice (simulation)"; color: root.ink; font-weight: 650; }
                 if root.page == 6: ListView {
                     vertical-stretch: 1;
                     for row in root.history: Rectangle {
-                        min-height: 40px; background: root.surface; border-radius: 8px;
+                        min-height: 42px; background: root.surface; border-radius: 8px;
                         Text { x: 10px; width: parent.width - 20px; height: parent.height; text: row; color: root.ink; vertical-alignment: center; overflow: elide; }
                     }
                 }
@@ -279,7 +354,7 @@ export component TesterPreview inherits Window {
                     }
                     Text { text: "Backup & Restore"; color: root.ink; font-size: 17px; font-weight: 700; }
                     Text {
-                        text: "Move saved keys, projects, history, model lists and appearance between devices. The file is never sent to NTK. Use a local folder that is not shared or synced.";
+                        text: "Move saved keys, projects, history, model lists, quota snapshots and appearance between 0.3+ devices. Older versions may not retain quota observations. The file is never sent to NTK. Use a local folder that is not shared or synced.";
                         color: root.muted; wrap: word-wrap;
                     }
                     if root.restore-stage == 0: VerticalLayout {

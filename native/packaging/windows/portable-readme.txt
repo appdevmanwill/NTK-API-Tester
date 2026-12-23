@@ -10,3 +10,5 @@ Windows account or computer. The app never asks for a sign-in. Sync is separate.
 
 Supported live checks in this build: Groq, Google Gemini, OpenRouter, Airforce, Cohere, NaraRouter, and SambaNova.
 These are read-only connection checks. They do not generate model responses.
+
+0.3+: Health and Usage show read-only checks and provider-reported observations. Unknown values are not zero. Use version 0.3+ to restore backups containing quota observations.

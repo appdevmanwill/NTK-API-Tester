@@ -11,8 +11,8 @@ android {
         testInstrumentationRunner = "com.ntk.apitester.PreviewVerification"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.3.0"
     }
     testBuildType = providers.gradleProperty("qaVariant").getOrElse("debug")
     buildFeatures { compose = true }
@@ -28,6 +28,7 @@ dependencies {
     implementation("androidx.collection:collection:1.5.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.0")
 }
+
 
 
 

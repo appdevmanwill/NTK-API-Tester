@@ -3,7 +3,7 @@
 //! opaque OS-protected credential blobs, never provider key text.
 use std::{fmt, path::Path};
 use rusqlite::{Connection, params};
-pub mod transfer;
+pub mod transfer; pub mod quota;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Project {
@@ -67,7 +67,7 @@ impl Projects {
             id INTEGER PRIMARY KEY, provider TEXT NOT NULL, outcome TEXT NOT NULL,
             models INTEGER NOT NULL, checked_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );")?;
-        transfer::migrate(&mut conn)?;
+        transfer::migrate(&mut conn)?; quota::migrate(&conn)?;
         Ok(Self(conn))
     }
 
@@ -159,6 +159,8 @@ impl Projects {
         tx.execute("UPDATE preview_practice SET credential_id=NULL WHERE credential_id=?1",[id])?;
         tx.execute("UPDATE native_connection_checks SET credential_id=NULL WHERE credential_id=?1",[id])?;
         tx.execute("DELETE FROM native_saved_models WHERE credential_id=?1",[id])?;
+        tx.execute("DELETE FROM native_quota_metrics WHERE snapshot_id IN (SELECT id FROM native_quota_snapshots WHERE credential_id=?1)",[id])?;
+        tx.execute("DELETE FROM native_quota_snapshots WHERE credential_id=?1",[id])?;
         tx.execute("DELETE FROM native_vault WHERE id=?1", [id])?;
         tx.commit()?;
         Ok(())

@@ -11,6 +11,7 @@ pub struct Document {
     pub schema: u32, pub appearance: String,
     pub projects: Vec<Project>, pub keys: Vec<Key>,
     pub history: Vec<History>, pub models: Vec<Model>,
+    #[serde(default,skip_serializing_if="Vec::is_empty")] pub quota_snapshots:Vec<crate::quota::Snapshot>,
 }
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all="camelCase", deny_unknown_fields)]
@@ -48,7 +49,7 @@ impl Document {
     pub fn validate(&self)->Result<(),ProjectError> {
         let invalid=|| ProjectError::Invalid("The backup contains invalid or unsupported data.");
         if self.schema != 1 || !matches!(self.appearance.as_str(),"system"|"light"|"dark")
-            || self.projects.len()>2000 || self.keys.len()>2000 || self.history.len()>10000 || self.models.len()>10000 { return Err(invalid()); }
+            || self.projects.len()>2000 || self.keys.len()>2000 || self.history.len()>10000 || self.models.len()>10000 || self.quota_snapshots.len()>10000 { return Err(invalid()); }
         let mut p = HashSet::new();
         for row in &self.projects {
             if !id_valid(row.id) || !p.insert(row.id) || !text_ok(&row.title,100,false,false) || !text_ok(&row.description,500,true,true) { return Err(invalid()); }
@@ -65,6 +66,7 @@ impl Document {
                 || !(0..=253402300799999).contains(&row.time_unix_ms) || row.model_count>100000
                 || row.credential_id.is_some_and(|i| !k.contains(&i)) {return Err(invalid());}
         }
+        if self.quota_snapshots.iter().any(|s|!k.contains(&s.credential_id)||!s.validate()){return Err(invalid());}
         let mut m = HashSet::new();
         for row in &self.models {
             if !k.contains(&row.credential_id) || !text_ok(&row.name,256,false,false) || !m.insert((row.credential_id,&row.name)) { return Err(invalid()); }
@@ -76,7 +78,7 @@ impl Document {
         Self{schema:1,appearance:"dark".into(),projects:vec![Project{id:17,title:"Synthetic Ìbàdàn".into(),description:"Fixture only".into()}],
             keys:vec![Key{id:7,label:"Synthetic Key".into(),provider:"Groq".into(),project_id:Some(17),secret:"synthetic-dummy-only-not-a-provider-key".into()}],
             history:vec![History{kind:"connection".into(),label:"Groq".into(),status:"Connection works".into(),time_unix_ms:1735689643257,credential_id:Some(7),model_count:1}],
-            models:vec![Model{credential_id:7,name:"sample-model".into()}]}
+            quota_snapshots:vec![],models:vec![Model{credential_id:7,name:"sample-model".into()}]}
     }
 }
 
@@ -130,9 +132,10 @@ impl Projects {
             .query_map([],|r|Ok(History{kind:r.get(0)?,label:r.get(1)?,status:r.get(2)?,time_unix_ms:r.get(3)?,credential_id:r.get(4)?,model_count:r.get(5)?}))?.collect::<Result<Vec<_>,_>>()?;
         let models=tx.prepare("SELECT credential_id,name FROM native_saved_models ORDER BY credential_id,name LIMIT 10001")?
             .query_map([],|r|Ok(Model{credential_id:r.get(0)?,name:r.get(1)?}))?.collect::<Result<Vec<_>,_>>()?;
+        let quota_snapshots=crate::quota::snapshots(&tx)?;
         tx.commit()?;
         if sealed.len() > 2000 { return Err(ProjectError::Invalid("This workspace exceeds the portable backup's key limit.")); }
-        Ok((Document{schema:1,appearance,projects,keys:Vec::new(),history,models},sealed))
+        Ok((Document{schema:1,appearance,projects,keys:Vec::new(),history,models,quota_snapshots},sealed))
     }
     pub fn restore_transfer(&self,doc:&Document,sealed:&[&[u8]])->Result<(),ProjectError> {
         doc.validate()?;
@@ -156,6 +159,7 @@ impl Projects {
                     params![h.label,h.status,h.model_count,checked,h.time_unix_ms,h.credential_id])?;
             }
         }
+        for s in &doc.quota_snapshots {crate::quota::insert(&tx,s)?;}
         for model in &doc.models {
             tx.execute("INSERT INTO native_saved_models(credential_id,name) VALUES(?1,?2)",params![model.credential_id,model.name])?;
         }
@@ -199,7 +203,8 @@ mod tests {
         assert!(workspace.restore_transfer(&invalid,&[pretend_protected]).is_err());
         assert!(workspace.transfer_empty()?);
         workspace.0.execute_batch("CREATE TEMP TRIGGER inject_failure BEFORE INSERT ON native_saved_models BEGIN SELECT RAISE(ABORT,'synthetic transaction failure'); END;")?;
-        let valid=Document::sample();
+        let mut valid=Document::sample();
+        valid.quota_snapshots.push(crate::quota::Snapshot{credential_id:7,time_unix_ms:1735689643257,health:"Fixture".into(),metrics:vec![crate::quota::Metric{label:"Balance".into(),scope:"Key".into(),unit:"USD".into(),used:None,limit:None,remaining:Some(-1.0),reset_unix_ms:None}],source:"Fixture".into(),note:"".into()});
         assert!(workspace.restore_transfer(&valid,&[pretend_protected]).is_err());
         assert!(workspace.transfer_empty()?);
         assert_eq!(workspace.appearance()?,"system");
@@ -210,7 +215,7 @@ mod tests {
         assert_eq!(out.appearance,"dark");
         assert_eq!(out.projects[0].id,17);
         assert_eq!(out.history[0].credential_id,Some(7));
-        assert_eq!(out.models[0].name,"sample-model");
+        assert_eq!(out.models[0].name,"sample-model"); assert_eq!(out.quota_snapshots,valid.quota_snapshots);
         assert_eq!(keys[0].project_id,Some(17));
         assert!(keys[0].sealed==pretend_protected);
         drop(workspace);

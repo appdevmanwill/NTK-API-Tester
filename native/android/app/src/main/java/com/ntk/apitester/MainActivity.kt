@@ -66,6 +66,9 @@ class MainActivity:ComponentActivity() {
     var delete by remember { mutableStateOf<ApiKey?>(null) }
     var move by remember { mutableStateOf<ApiKey?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var checkProgress by remember { mutableStateOf("") }
+    var stopChecks by remember { mutableStateOf(false) }
+    var usageKey by rememberSaveable { mutableLongStateOf(0L) }
     var revision by remember { mutableIntStateOf(0) }
     val keys=remember(revision) { vault.keys() }
     val projects=remember(revision) { vault.projects() }
@@ -73,25 +76,52 @@ class MainActivity:ComponentActivity() {
     val lastChecks=remember(revision) { vault.latestByKey() }
     val models=remember(revision) { vault.models() }
     val checkCount=remember(revision) { vault.checkCount() }
+    val quota=remember(revision) { vault.latestQuotaByKey() }
+    val metricQuota=remember(revision) { vault.latestQuotaMetricsByKey() }
+    val quotaHistory=remember(revision,usageKey) { if(usageKey>0) vault.quotaHistory(usageKey) else emptyList() }
 
     fun feedback(message:String) { scope.launch { snack.showSnackbar(message) } }
     fun visit(destination:String) { page=destination; more=false; filter=0 }
     fun mutation(task:()->Unit, success:String) {
         try { task(); revision++; feedback(success) } catch(_:Exception) { feedback("Could not save this change on this device.") }
     }
-    fun check(key:ApiKey) {
-        if(busy) return
-        busy=true
+    fun runChecks(selected:List<ApiKey>) {
+        if(busy||selected.isEmpty()) return
+        val supported=selected.filter { key->Provider.entries.any{it.title==key.provider} }
+        if(supported.isEmpty()){feedback("No supported keys selected.");return}
+        busy=true;stopChecks=false
         scope.launch {
-            val result=withContext(Dispatchers.IO) {
-                try {
-                    val raw=vault.readKey(key.id)
-                    try { Provider.entries.first { it.title==key.provider }.check(raw) } finally { raw.fill(0) }
-                } catch(_:Exception) { Check("Could not unlock this key on this device.") }
-            }
-            busy=false
-            mutation({ vault.record(key.label,result,key.id) },result.status)
+            var failedSave=0
+            try {
+                for((index,key) in supported.withIndex()){
+                    if(stopChecks)break
+                    checkProgress="Refreshing "+(index+1)+" of "+supported.size+": "+key.label
+                    val result=withContext(Dispatchers.IO) {
+                        try {
+                            val raw=vault.readKey(key.id)
+                            try { Provider.entries.first { it.title==key.provider }.check(raw) } finally { raw.fill(0) }
+                        } catch(_:Exception) { Check("Could not unlock this key on this device.",health="Local key unavailable") }
+                    }
+                    try { withContext(Dispatchers.IO){vault.record(key.label,result,key.id)};revision++ } catch(_:Exception){failedSave++}
+                }
+                feedback(if(stopChecks) "Refresh stopped after current key." else if(failedSave==0) "Refresh finished. See observed results and availability." else "Refresh finished; some observations could not be saved.")
+            }finally{busy=false;checkProgress=""}
         }
+    }
+    fun check(key:ApiKey)=runChecks(listOf(key))
+    fun showUsage(key:ApiKey){usageKey=key.id;page="Usage history"}
+    fun openDashboard(provider:Provider) {
+        val url=when(provider){
+            Provider.OPENROUTER->"https://openrouter.ai/activity"
+            Provider.GROQ->"https://console.groq.com/"
+            Provider.GEMINI->"https://aistudio.google.com/"
+            Provider.COHERE->"https://dashboard.cohere.com/"
+            Provider.SAMBANOVA->"https://cloud.sambanova.ai/"
+            Provider.AIRFORCE->"https://api.airforce/"
+            Provider.NARAROUTER->"https://router.bynara.id/"
+        }
+        try { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(url))) }
+        catch(_:Exception){feedback("No browser could open the provider dashboard.")}
     }
     val colors=if(dark) darkColorScheme(primary=lime,onPrimary=pine,background=Color(0xFF0A1916),surface=Color(0xFF122822),onSurface=Color(0xFFEAF7EC))
         else lightColorScheme(primary=emerald,onPrimary=Color.White,background=Color(0xFFF0F5EF),surface=Color.White,onSurface=Color(0xFF142C24))
@@ -133,13 +163,25 @@ class MainActivity:ComponentActivity() {
                                 Text("PRIVATE WORKSPACE",color=lime,style=MaterialTheme.typography.labelMedium)
                                 Text(if(keys.isEmpty()) "Start with your first API key" else "Your testing workspace",color=Color.White,
                                     style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
-                                Text("Connect, check and organize your API keys. Nothing is uploaded to a shared vault.",color=mint)
-                                Button(onClick={ add=true },colors=ButtonDefaults.buttonColors(containerColor=lime,contentColor=pine)) { Text("Add an API key") }
+                                Text("Check key health, reported quotas and remaining allowance. Nothing is uploaded to a shared vault.",color=mint)
+                                Button(enabled=!busy,onClick={ add=true },colors=ButtonDefaults.buttonColors(containerColor=lime,contentColor=pine)) { Text("Add an API key") }
                                 OutlinedButton(onClick={ demo=true }, border=ButtonDefaults.outlinedButtonBorder(enabled=true),
                                     colors=ButtonDefaults.outlinedButtonColors(contentColor=Color.White)) { Text("Try a no-key demo") }
                             }
                         }
                         item { CardBox("Workspace at a glance","${keys.size} saved keys   •   ${projects.size} projects   •   $checkCount connection checks") }
+                        item { CardBox("Key health and usage","Latest local observations, not live billing totals.") {
+                            Text("Observed keys: "+quota.size+" of "+keys.size)
+                            Text("Authenticated / metadata accessible: "+quota.values.count { it.health in listOf("Authenticated","Metadata accessible") })
+                            Text("Unknown / catalog only: "+(keys.size-quota.values.count { it.health !in listOf("Catalog only","Unavailable","Local key unavailable") }))
+                            Text("Access, rate or payment warnings: "+quota.values.count { it.health in listOf("Rejected","Access denied","Payment restriction","Rate limited") })
+                            Text("Latest observations reporting depleted allowance: "+quota.values.count { s->s.metrics.any{it.remaining?.let{r->r<=0.0}==true} })
+                            Text("Older/reset/previous observations: "+quota.values.count { o->(o.metrics.isEmpty()&&metricQuota.containsKey(o.credentialId))||System.currentTimeMillis()-o.timeUnixMs>=86400000L||o.metrics.any{m->m.resetUnixMs?.let{r->r<=System.currentTimeMillis()}==true} })
+                            quota.values.maxOfOrNull{it.timeUnixMs}?.let{Text("Last local refresh: "+date(it))}
+                            if(checkProgress.isNotEmpty()){Text(checkProgress);TextButton(enabled=!stopChecks,onClick={stopChecks=true}){Text(if(stopChecks)"Stopping after current key" else "Stop after current key")}}
+                            Button(enabled=!busy&&keys.isNotEmpty(),onClick={runChecks(keys)}){Text("Refresh all keys")}
+                            OutlinedButton(onClick={visit("Usage")}){Text("View key usage")}
+                        } }
                         if(demo) item {
                             CardBox("Practice a connection check","Sample result only. This never contacts a provider or uses a real key.") {
                                 Button(onClick={ mutation({ vault.record("No-key practice",Check("Sample connection succeeded.")) },"Sample connection succeeded.") }) { Text("Run sample check") }
@@ -148,9 +190,11 @@ class MainActivity:ComponentActivity() {
                     }
                     "API Keys" -> {
                         item {
-                            Heading("API Keys","Save keys locally and check whether their provider accepts them.")
+                            Heading("API Keys","Save keys locally; manually refresh health and reported usage.")
                             ProjectPicker(projects,filter,{filter=it},"Filter by project","All keys")
-                            Button(onClick={add=true}) { Text("Add key") }
+                            Button(enabled=!busy,onClick={add=true}) { Text("Add key") }
+                            Button(enabled=!busy&&keys.isNotEmpty(),onClick={runChecks(keys.filter{filter==0L||it.project==filter})}){Text("Refresh listed keys")}
+                            if(checkProgress.isNotEmpty()){Text(checkProgress);TextButton(enabled=!stopChecks,onClick={stopChecks=true}){Text(if(stopChecks)"Stopping after current key" else "Stop after current key")}}
                         }
                         val visible=keys.filter { filter==0L || it.project==filter }
                         if(visible.isEmpty()) item { CardBox("No keys yet","Add a key from a supported provider to get started.") }
@@ -158,9 +202,11 @@ class MainActivity:ComponentActivity() {
                             CardBox(key.label,key.provider+" • "+(projects.find{it.id==key.project}?.title ?: "Unassigned")) {
                                 val last=lastChecks[key.id]
                                 Text(last?.status ?: "Not checked yet.")
-                                if(last!=null) Text("Last checked: "+DateFormat.getDateTimeInstance().format(Date(last.time)),style=MaterialTheme.typography.bodySmall)
+                                if(last!=null) Text("Last checked: "+date(last.time),style=MaterialTheme.typography.bodySmall)
+                                Observation(quota[key.id],metricQuota[key.id],compact=true)
+                                TextButton(onClick={showUsage(key)}){Text("Usage history")}
                                 FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                    if(Provider.entries.any { it.title==key.provider }) Button(enabled=!busy,onClick={ check(key) }) { Text("Check connection") } else Text("Connection checks are not available for this provider on Android.")
+                                    if(Provider.entries.any { it.title==key.provider }) Button(enabled=!busy,onClick={ check(key) }) { Text("Refresh key") } else Text("Connection checks are not available for this provider on Android.")
                                     TextButton(enabled=!busy,onClick={ move=key }) { Text("Move") }
                                     TextButton(enabled=!busy,onClick={delete=key}) { Text("Remove") }
                                 }
@@ -171,7 +217,9 @@ class MainActivity:ComponentActivity() {
                         item { Heading("Providers","Start with one supported provider. Checks never generate model output.") }
                         items(Provider.entries) { p ->
                             CardBox(p.title," ${keys.count { it.provider==p.title }} saved keys".trim()) {
+                                Text(p.availability())
                                 TextButton(onClick={visit("API Keys")}) { Text("Open API Keys") }
+                                TextButton(onClick={openDashboard(p)}){Text("Provider dashboard")}
                             }
                         }
                     }
@@ -181,17 +229,43 @@ class MainActivity:ComponentActivity() {
                         items(models) { CardBox(it,"Reported by the provider") }
                     }
                     "Compare" -> {
-                        item { Heading("Compare","Practice-only comparison. The Android preview does not run live multi-model tests.") }
-                        item { CardBox("Sample Model A","Sample latency: 210 ms • Demo only") }
-                        item { CardBox("Sample Model B","Sample latency: 320 ms • Demo only") }
+                        item { Heading("Compare saved keys","Compare latest observed values only. USD, IDR, requests and tokens are different measures; shared quotas must not be added.") }
+                        if(keys.isEmpty())item{CardBox("No saved keys","Save a key and manually refresh it to compare its reported health and usage.")}
+                        items(keys,key={it.id}) { key ->
+                            CardBox(key.label,key.provider){Observation(quota[key.id],metricQuota[key.id]);TextButton(onClick={showUsage(key)}){Text("Usage history")}}
+                        }
                     }
                     "Usage" -> {
-                        item { Heading("Usage","Local connection-check activity, not provider billing or token usage.") }
-                        item { CardBox("Connection checks",checkCount.toString()) }
-                        item { CardBox("Provider quota","Not reported in this Android preview.") }
+                        item {
+                            Heading("Key usage and allowance","Manually fetch provider-reported observations. A successful metadata check does not prove generation access. Unreported values are never treated as zero.")
+                            Button(enabled=!busy&&keys.isNotEmpty(),onClick={runChecks(keys)}){Text("Refresh all keys")}
+                            if(checkProgress.isNotEmpty()){Text(checkProgress);TextButton(enabled=!stopChecks,onClick={stopChecks=true}){Text(if(stopChecks)"Stopping after current key" else "Stop after current key")}}
+                        }
+                        if(keys.isEmpty())item{CardBox("No saved keys","Save a key to refresh provider metadata.")}
+                        items(keys,key={it.id}){key->
+                            CardBox(key.label,key.provider) {
+                                Observation(quota[key.id],metricQuota[key.id])
+                                Provider.entries.firstOrNull{it.title==key.provider}?.let{p->Text(p.availability());TextButton(onClick={openDashboard(p)}){Text("Provider dashboard")}}
+                                FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                                    Button(enabled=!busy&&Provider.entries.any{it.title==key.provider},onClick={check(key)}){Text("Refresh key")}
+                                    TextButton(onClick={showUsage(key)}){Text("Usage history")}
+                                }
+                            }
+                        }
+                    }
+                    "Usage history" -> {
+                        item {
+                            Heading("Usage history",keys.find{it.id==usageKey}?.let{it.label+" • "+it.provider}?:"Saved key removed")
+                            Text("Latest 200 local observations; this is not a provider request log. Snapshot times are when this app checked, not when remote requests occurred.")
+                            TextButton(onClick={visit("Usage")}){Text("Back to usage")}
+                        }
+                        if(quotaHistory.isEmpty())item{CardBox("No observations","Refresh this key to save its first usage snapshot.")}
+                        items(quotaHistory){snap->
+                            CardBox(date(snap.timeUnixMs),snap.health){SnapshotMetrics(snap);Text(snap.note);Text("Source: "+snap.source,style=MaterialTheme.typography.bodySmall)}
+                        }
                     }
                     "History" -> {
-                        item { Heading("History","Latest 200 local results. No API key values are stored here.") }
+                        item { Heading("History","Latest 200 local checks, including clearly marked practice. Not provider request logs; no API key values stored here.") }
                         if(history.isEmpty()) item { CardBox("No checks yet","Try the no-key demo or check a saved key.") }
                         items(history) { row ->
                             CardBox(row.label,row.status) { Text(DateFormat.getDateTimeInstance().format(Date(row.time)),style=MaterialTheme.typography.bodySmall) }
@@ -219,8 +293,8 @@ class MainActivity:ComponentActivity() {
                                 }
                             }
                         } }
-                        item { CardBox("Backup and restore","Move your workspace using a local backup file.") { BackupControls(vault,mode){ restored -> val next=restored.replaceFirstChar{it.uppercase()}; mode=next; prefs.edit().putString("theme",next).apply(); revision++ } } }
-                        item { CardBox("Local storage","This preview opens without sign-in. Keys are protected by Android Keystore. Cloud sync is not available.") }
+                        item { CardBox("Backup and restore","Move your workspace and usage snapshots with an encrypted local backup. Use version 0.3.0 or newer to restore snapshots.") { if(busy)Text("Wait for refresh to finish.") else BackupControls(vault,mode){ restored -> val next=restored.replaceFirstChar{it.uppercase()}; mode=next; prefs.edit().putString("theme",next).apply(); revision++ } } }
+                        item { CardBox("Local storage","This app opens without sign-in. Keys are protected by Android Keystore. Cloud sync is not available.") }
                     }
                 }
             }
@@ -234,7 +308,7 @@ class MainActivity:ComponentActivity() {
             catch(_:Exception) { false }
         }
         delete?.let { key ->
-            AlertDialog(onDismissRequest={delete=null},title={Text("Remove saved key?")},text={Text("Remove “${key.label}” from this device. This does not revoke it at the provider.")},
+            AlertDialog(onDismissRequest={delete=null},title={Text("Remove saved key?")},text={Text("Remove “${key.label}” from this device. This removes its saved usage snapshots too, but does not revoke it at the provider.")},
                 confirmButton={TextButton(onClick={delete=null; mutation({vault.removeKey(key.id)},"Key removed.")}) { Text("Remove key") }},
                 dismissButton={TextButton(onClick={delete=null}) { Text("Cancel") }})
         }
@@ -245,6 +319,38 @@ class MainActivity:ComponentActivity() {
                 dismissButton={TextButton(onClick={move=null}){Text("Cancel")}})
         }
     }
+}
+
+private fun date(time:Long)=DateFormat.getDateTimeInstance().format(Date(time))
+private fun formatMetric(value:Double?)=value?.let{java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString()}?:"Unavailable"
+@Composable private fun SnapshotMetrics(snapshot:QuotaSnapshot,compact:Boolean=false) {
+    if(snapshot.metrics.isEmpty()){Text("Usage and allowance: Unavailable from this observation.");return}
+    snapshot.metrics.forEach { metric->
+        Text(metric.label+" • "+metric.scope,style=MaterialTheme.typography.titleSmall)
+        if(metric.label=="Credit total"||metric.label=="Credit held"){Text("Reported amount: "+formatMetric(metric.remaining?:metric.used)+" "+metric.unit);return@forEach}
+        if(!compact || metric.remaining==null)Text("Used: "+formatMetric(metric.used)+" | Limit: "+formatMetric(metric.limit)+" "+metric.unit,style=MaterialTheme.typography.bodySmall)
+        Text("Remaining: "+formatMetric(metric.remaining)+" "+metric.unit,style=MaterialTheme.typography.bodyMedium)
+        if(metric.remaining?.let{it<=0.0}==true) Text("Provider reported depleted allowance for this scope at the observed time.",color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)
+        metric.resetUnixMs?.let{Text("Reset reported/derived: "+date(it),style=MaterialTheme.typography.bodySmall)}
+            ?:Text("Reset: Unavailable or no scheduled reset.",style=MaterialTheme.typography.bodySmall)
+    }
+}
+@Composable private fun Observation(latest:QuotaSnapshot?,priorMetrics:QuotaSnapshot?,compact:Boolean=false) {
+    if(latest==null){Text("Health: Not yet observed");Text("Usage and allowance: Unavailable");return}
+    Text("Health: "+latest.health,fontWeight=FontWeight.SemiBold)
+    Text("Observed: "+date(latest.timeUnixMs),style=MaterialTheme.typography.bodySmall)
+    if(latest.metrics.isNotEmpty()) {
+        if(System.currentTimeMillis()-latest.timeUnixMs>=86400000L||latest.metrics.any{it.resetUnixMs?.let{r->r<=System.currentTimeMillis()}==true})
+            Text("Observation may be stale; refresh to update.",color=MaterialTheme.colorScheme.error)
+        SnapshotMetrics(latest,compact)
+    }else {
+        Text("Current usage and allowance: Unavailable.")
+        if(priorMetrics!=null){
+            Text("Previous metrics (stale): "+date(priorMetrics.timeUnixMs),fontWeight=FontWeight.Bold)
+            SnapshotMetrics(priorMetrics,compact)
+        }
+    }
+    if(!compact){Text(latest.note,style=MaterialTheme.typography.bodySmall);Text("Source: "+latest.source,style=MaterialTheme.typography.bodySmall)}
 }
 
 @Composable private fun Heading(title:String, subtitle:String) {
@@ -319,6 +425,10 @@ class MainActivity:ComponentActivity() {
         }
     }){Text("Create project")}},dismissButton={TextButton(onClick=close){Text("Cancel")}})
 }
+
+
+
+
 
 
 

@@ -3,11 +3,12 @@ use zeroize::Zeroizing;
 use ntk_tester_core::Projects;
 use slint::{Model, ModelRc, SharedString, VecModel};
 mod providers;
+mod quota;
 mod vault;
 mod backup;
 
 slint::slint! {
-    export { TesterPreview, KeyRow } from "src/workspace.slint";
+    export { TesterPreview, KeyRow, ProviderRow, QuotaRow } from "src/workspace.slint";
 }
 
 fn sync_list(ui: &TesterPreview, projects: &Projects) -> Result<(), ntk_tester_core::ProjectError> {
@@ -29,9 +30,121 @@ fn sync_list(ui: &TesterPreview, projects: &Projects) -> Result<(), ntk_tester_c
         Some(KeyRow { id, caption: format!("{}  ·  {}{project}",key.label,key.provider).into(), supported })
     }).collect::<Vec<_>>();
     ui.set_keys(ModelRc::new(VecModel::from(keys)));
+    sync_quota(ui,projects)?;
     Ok(())
 }
 
+fn local_time(ms:i64)->String {
+    chrono::DateTime::<chrono::Utc>::from_timestamp_millis(ms)
+        .map(|t|t.with_timezone(&chrono::Local).format("%Y-%m-%d %H:%M:%S %Z").to_string())
+        .unwrap_or_else(||"Unknown time".into())
+}
+fn countdown(ms:i64, now:i64)->String{
+    let seconds=(ms-now).max(0)/1000;
+    if ms<=now {"reset passed; refresh to confirm".into()}
+    else if seconds>=86400 {format!("{}d {}h {}m",seconds/86400,(seconds%86400)/3600,(seconds%3600)/60)}
+    else if seconds>=3600 {format!("{}h {}m",seconds/3600,(seconds%3600)/60)}
+    else {format!("{}m {}s",seconds/60,seconds%60)}
+}
+fn number(n:Option<f64>)->String{
+    n.map(|x|{if x.fract()==0.0{format!("{x:.0}")}else{format!("{x:.8}").trim_end_matches('0').to_owned()}}).unwrap_or_else(||"Not reported".into())
+}
+fn metric_text(m:&ntk_tester_core::quota::Metric,now:i64)->String{
+    let base=if m.scope.contains("reported amount"){format!("{} | Reported amount: {} {}",m.scope,number(m.remaining),m.unit)}else{format!("{} | Used: {} | Limit: {} | Remaining: {} {}{}",m.scope,number(m.used),number(m.limit),number(m.remaining),m.unit,
+        if m.remaining.is_some_and(|x|x<=0.0){" — reported depleted for this scope"}else{""})};
+    let reset=m.reset_unix_ms.map(|v|format!("Reset: {} ({})",local_time(v),countdown(v,now))).unwrap_or_else(||"Reset: Not reported".into());
+    format!("{base}\n{reset}")
+}
+fn sync_quota(ui:&TesterPreview,store:&Projects)->Result<(),ntk_tester_core::ProjectError>{
+    let history=store.quota_history()?;
+    let keys=store.vault_list()?;
+    let now=quota::now();
+    let mut summaries=vec![];let mut rows=vec![];let mut observations=vec![];
+    let mut latest_refresh=0;
+    for key in &keys{
+        let caption=format!("{} — {}",key.label,key.provider);
+        let latest=history.iter().rev().find(|s|s.credential_id==key.id);
+        if let Some(last)=latest {
+            latest_refresh=latest_refresh.max(last.time_unix_ms);
+            let quota_status=if last.metrics.is_empty(){"Quota not reported by latest check".into()}else{
+                let exhausted=last.metrics.iter().filter(|m|!m.scope.contains("reported amount")&&m.remaining.is_some_and(|x|x<=0.0)).map(|m|m.label.as_str()).collect::<Vec<_>>();
+                if exhausted.is_empty(){format!("{} reported metric(s)",last.metrics.len())}else{format!("Reported depleted scope(s): {}",exhausted.join(", "))}
+            };
+            let aged=if now.saturating_sub(last.time_unix_ms)>300_000{" — old snapshot"}else{""};
+            let summary=format!("{} | Last check: {}{aged}\n{quota_status}",last.health,local_time(last.time_unix_ms));
+            summaries.push(QuotaRow{title:caption.clone().into(),detail:summary.clone().into()});
+            let note=format!("{}\n{} | {}",summary,last.source,last.note);
+            rows.push(QuotaRow{title:caption.clone().into(),detail:note.into()});
+            let mut seen=std::collections::HashSet::new();
+            let mut any=false;
+            for s in history.iter().rev().filter(|s|s.credential_id==key.id){
+                for m in &s.metrics{
+                    let identity=(&m.label,&m.scope,&m.unit);
+                    if !seen.insert(identity){continue}
+                    any=true;
+                    let stale=s.time_unix_ms!=last.time_unix_ms || now.saturating_sub(s.time_unix_ms)>300_000 || m.reset_unix_ms.is_some_and(|t|t<=now);
+                    let detail=format!("{}\n{} observed {} — {}",metric_text(m,now),if stale{"Last known (stale)"}else{"Snapshot"},local_time(s.time_unix_ms),s.source);
+                    rows.push(QuotaRow{title:format!("{} · {}",key.label,m.label).into(),detail:detail.into()});
+                }
+            }
+            if !any{rows.push(QuotaRow{title:format!("{} · Quota unavailable",key.label).into(),detail:"Provider did not report quota data. Unknown is not zero. See provider dashboard.".into()});}
+        } else {
+            summaries.push(QuotaRow{title:caption.clone().into(),detail:"Not checked yet — health and quota unknown.".into()});
+            rows.push(QuotaRow{title:caption.into(),detail:"Not checked yet — refresh this key to retrieve available metadata and quota.".into()});
+        }
+    }
+    for s in history.iter().rev().take(300){
+        if let Some(k)=keys.iter().find(|k|k.id==s.credential_id){
+            let caption=format!("{} — {} · {}",k.label,k.provider,local_time(s.time_unix_ms));
+            let detail=if s.metrics.is_empty(){format!("{} | Quota not reported. {}",s.health,s.note)}else{
+                format!("{} | {} reported metric(s). {}",s.health,s.metrics.len(),s.metrics.iter().map(|m|format!("{}: used {}, remaining {} {}",m.label,number(m.used),number(m.remaining),m.unit)).collect::<Vec<_>>().join("; "))
+            };
+            observations.push(QuotaRow{title:caption.into(),detail:detail.into()});
+        }
+    }
+    ui.set_quota_summary(ModelRc::new(VecModel::from(summaries)));
+    ui.set_quota_rows(ModelRc::new(VecModel::from(rows)));
+    ui.set_quota_history(ModelRc::new(VecModel::from(observations)));
+    ui.set_last_refresh(if latest_refresh>0 {format!("Most recent check: {}",local_time(latest_refresh)).into()} else {"No live health/quota checks yet.".into()});
+    Ok(())
+}
+
+fn start_checks(ui:&TesterPreview,path:PathBuf,ids:Vec<i64>,cancel:std::sync::Arc<std::sync::atomic::AtomicBool>){
+    use std::sync::atomic::Ordering;
+    if ui.get_busy() || ui.get_transfer_busy() || ids.is_empty(){return}
+    cancel.store(false,Ordering::Relaxed);
+    ui.set_busy(true);
+    ui.set_live_result(format!("Checking {} key(s); no model generation.",ids.len()).into());
+    let weak=ui.as_weak();
+    std::thread::spawn(move||{
+        let total=ids.len(); let mut checked=0;let mut failures=0;
+        if let Ok(store)=Projects::open_preview(&path) {
+            for id in ids {
+                if cancel.load(Ordering::Relaxed){break}
+                let Ok((name,sealed))=store.protected_key(id) else {failures+=1;continue};
+                let Some(provider)=providers::Provider::from_name(&name) else {failures+=1;continue};
+                let result=match vault::unprotect(&sealed){
+                    Ok(key)=>match std::str::from_utf8(&key){Ok(secret)=>providers::check(provider,secret),Err(_)=>providers::Check::status("Stored key is invalid.")},
+                    Err(_)=>providers::Check::status("Device could not unlock this key.")
+                };
+                let s=ntk_tester_core::quota::Snapshot{credential_id:id,time_unix_ms:quota::now(),health:result.result.into(),source:result.source.into(),note:result.note.into(),metrics:result.metrics};
+                if store.record_key_connection(id,provider.name(),result.result,&result.models).and_then(|_|store.record_quota(&s)).is_err(){failures+=1}
+                checked+=1;
+                let weak=weak.clone();
+                let progress=format!("Checked {checked}/{total} — {}: {}",provider.name(),result.result);
+                let _=slint::invoke_from_event_loop(move||if let Some(ui)=weak.upgrade(){ui.set_live_result(progress.into());});
+            }
+        }else{failures=total;}
+        let stopped=cancel.load(Ordering::Relaxed);
+        let _=slint::invoke_from_event_loop(move||{
+            if let Some(ui)=weak.upgrade(){
+                let refreshed=Projects::open_preview(&path).and_then(|s|sync_list(&ui,&s)).is_ok();
+                ui.set_busy(false);
+                ui.set_live_result(format!("{} {checked}/{total} checks. {}{} View Usage for quota and unknown values.",if stopped{"Stopped after"}else{"Finished"},if failures>0{"Some results could not be saved. "}else{""},if refreshed{""}else{"Reopen to refresh workspace."}).into());
+            }
+        });
+    });
+}
 fn update_appearance(ui:&TesterPreview, db:&Projects)->Result<(),ntk_tester_core::ProjectError>{
     let mode=db.appearance()?;
     ui.set_appearance(mode.clone().into());
@@ -44,7 +157,7 @@ fn setup_backup(ui: &TesterPreview, path: PathBuf, store: Rc<Projects>) {
     let database=path.clone();
     ui.on_create_backup(move |plain,confirm,password,duplicate| {
         let Some(ui)=weak.upgrade() else{return;};
-        if ui.get_transfer_busy() {return;}
+        if ui.get_transfer_busy() || ui.get_busy() {return;}
         if plain && !confirm {ui.set_backup_status("Confirm that you want a readable backup before saving.".into());return;}
         if !plain && (password!=duplicate || password.chars().count()<12 || password.len()>256 || password.chars().any(char::is_control)){
             ui.set_backup_status("Use matching passphrases of at least 12 characters (maximum 256 UTF-8 bytes).".into());return;
@@ -240,6 +353,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let key_store = projects.clone();
     ui.on_save_key(move |name,label,secret| {
         let Some(ui) = weak.upgrade() else { return; };
+        if ui.get_busy() || ui.get_transfer_busy(){return;}
         let Some(provider) = providers::Provider::from_name(name.as_str()) else { return; };
         let saved = (|| -> Result<(),String> {
             let key = providers::review_key(secret.as_str()).map_err(str::to_owned)?;
@@ -251,7 +365,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             sync_list(&ui,&key_store).map_err(|e|e.to_string())
         })();
         ui.set_vault_status(match saved {
-            Ok(()) => "Key saved in protected device storage. Use Check connection to test it.".into(),
+            Ok(()) => "Key saved in protected device storage. Use Check health & quota to retrieve available data.".into(),
             Err(err) => err.into(),
         });
     });
@@ -268,36 +382,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ui.set_vault_status(if result.is_ok() { "Key removed from this computer; the provider key was not revoked.".into() }
             else { result.unwrap_err().into() });
     });
-    let weak = ui.as_weak();
-    let check_db = database.clone();
-    ui.on_test_key(move |id| {
-        let Some(ui) = weak.upgrade() else { return; };
-        if ui.get_busy() { return; }
-        let Ok((name,sealed)) = projects.protected_key(id.into()) else { ui.set_live_result("Saved key not found.".into()); return; };
-        let Some(provider) = providers::Provider::from_name(&name) else { return; };
-        let Ok(key) = vault::unprotect(&sealed) else { ui.set_live_result("Could not unlock the key. Check your device credential storage.".into()); return; };
-        if std::str::from_utf8(&key).is_err() { ui.set_live_result("Stored key is invalid.".into()); return; }
-        ui.set_busy(true);
-        ui.set_models(ModelRc::new(VecModel::<SharedString>::default()));
-        let weak = weak.clone();
-        let database = check_db.clone();
-        std::thread::spawn(move || {
-            let result = providers::check(provider,std::str::from_utf8(&key).expect("key was validated"));
-            drop(key);
-            let _ = slint::invoke_from_event_loop(move || {
-                let Some(ui) = weak.upgrade() else { return; };
-                let persisted = Projects::open_preview(&database).and_then(|store| {
-                    store.record_key_connection(id.into(),provider.name(),result.result,&result.models)?;
-                    sync_list(&ui,&store)
-                }).is_ok();
-                ui.set_live_result(SharedString::from(format!("{}{}",result.result,if persisted { "" } else { " History could not be saved." })));
-
-                ui.set_busy(false);
-            });
-        });
+    let cancel=std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let weak=ui.as_weak();let check_db=database.clone();let c=cancel.clone();
+    ui.on_test_key(move|id|if let Some(ui)=weak.upgrade(){start_checks(&ui,check_db.clone(),vec![id.into()],c.clone())});
+    let weak=ui.as_weak();let check_db=database.clone();let c=cancel.clone();let keys=projects.clone();
+    ui.on_check_all(move||if let Some(ui)=weak.upgrade(){
+        let ids=keys.vault_list().unwrap_or_default().into_iter().filter(|k|providers::Provider::from_name(&k.provider).is_some()).map(|k|k.id).collect();
+        start_checks(&ui,check_db.clone(),ids,c.clone());
+    });
+    ui.on_cancel_checks(move||cancel.store(true,std::sync::atomic::Ordering::Relaxed));
+    let provider_rows=["Groq","Google Gemini","OpenRouter","Airforce","Cohere","NaraRouter","SambaNova"].iter().filter_map(|name|providers::Provider::from_name(name))
+        .map(|p|ProviderRow{name:p.name().into(),detail:p.capability().into()}).collect::<Vec<_>>();
+    ui.set_provider_rows(ModelRc::new(VecModel::from(provider_rows)));
+    let weak=ui.as_weak();
+    ui.on_open_dashboard(move|name|{
+        if let Some(p)=providers::Provider::from_name(name.as_str()){
+            if webbrowser::open(p.dashboard()).is_err(){if let Some(ui)=weak.upgrade(){ui.set_live_result(format!("Open {} in your browser.",p.dashboard()).into());}}
+        }
+    });
+    // Refresh countdown locally only while viewing quota pages; no network polling.
+    let timer=slint::Timer::default();
+    let weak=ui.as_weak();let keys=projects.clone();
+    timer.start(slint::TimerMode::Repeated,std::time::Duration::from_secs(30),move||{
+        if let Some(ui)=weak.upgrade(){if matches!(ui.get_page(),0|4|5) && !ui.get_busy(){let _=sync_quota(&ui,&keys);}}
     });
     if smoke {
-        for section in 0..=8 {
+        for section in 0..=9 {
             ui.set_page(section);
             assert_eq!(ui.get_page(),section);
         }
@@ -318,13 +428,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let reopened = Projects::open_preview(&database)?;
         assert_eq!(reopened.list()?[0].name,"Native fixture");
         assert!(reopened.dark_mode()?);
+        let key_id=reopened.vault_list()?[0].id;
+        let fixture=ntk_tester_core::quota::Snapshot{credential_id:key_id,time_unix_ms:quota::now()-1000,health:"Synthetic metadata accepted".into(),source:"Synthetic fixture".into(),note:"No network".into(),metrics:vec![ntk_tester_core::quota::Metric{label:"Daily requests".into(),scope:"Synthetic scope".into(),unit:"requests".into(),used:Some(50.0),limit:Some(50.0),remaining:Some(0.0),reset_unix_ms:Some(quota::now()+3600000)}]};
+        reopened.record_quota(&fixture)?;
+        let mut failed=fixture.clone();failed.time_unix_ms=quota::now();failed.health="Synthetic network failure".into();failed.metrics.clear();reopened.record_quota(&failed)?;
+        sync_list(&ui,&reopened)?;
+        assert_eq!(ui.get_quota_history().row_count(),2);
+        assert!(ui.get_quota_rows().iter().any(|r|r.detail.contains("Last known (stale)")&&r.detail.contains("reported depleted")));
+        assert!(ui.get_quota_summary().iter().any(|r|r.detail.contains("Synthetic network failure")));
+        let portable=backup::snapshot(&reopened)?; assert_eq!(portable.quota_snapshots.len(),2);
+        let bytes=backup::encode(&portable,Some("synthetic transfer passphrase"))?;
+        assert_eq!(backup::decode(&bytes,Some("synthetic transfer passphrase"))?.quota_snapshots[0],fixture);
         for first in reopened.vault_list()? {
             assert!(providers::Provider::from_name(&first.provider).is_some());
             let (_, encrypted) = reopened.protected_key(first.id)?;
             assert_eq!(vault::unprotect(&encrypted)?.as_slice(),b"dummy-fixture-only-not-valid");
             ui.invoke_remove_key(i32::try_from(first.id)?);
         }
-        assert!(reopened.vault_list()?.is_empty());
+        assert!(reopened.vault_list()?.is_empty()); assert!(reopened.quota_history()?.is_empty());
         let mock=ntk_tester_core::transfer::Document::sample();
         assert!(backup::restore(&reopened,&mock).is_err(),"restore must not replace an existing workspace");
         let other=folder.join("restored");
@@ -352,10 +473,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         fs::remove_dir(other)?;
         println!("Verified encrypted cross-device backup, protected local restore, protected-existing-work guard, and persistence after reopen.");
         drop(reopened);
+        drop(timer);
+        drop(projects);
         drop(ui);
         fs::remove_file(database)?;
         fs::remove_dir(folder)?;
-        println!("Verified native nine-section state, offline project/history/theme, and protected dummy key save/remove.");
+        println!("Verified native ten-section state, offline project/history/theme, seven protected dummy keys, actual quota snapshot persistence, unknown/stale/depleted states, encrypted backup and deletion.");
         return Ok(());
     }
     ui.run()?;
