@@ -1,5 +1,25 @@
 # NTK API Tester v1.0
 
+## Download and use — no development setup
+
+**The ready-made standalone apps do not require Node.js, Python, Rust, Android Studio, Firebase or an NTK account.** Choose your platform below. These are the public v0.1.0 standalone test releases.
+
+| Platform | Portable / no installation | Installer |
+| --- | --- | --- |
+| Windows x64 | [Download portable ZIP](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.1.0/NTK-API-Tester-Windows-x64-Portable.zip) — extract the whole ZIP and open the app | [Download Windows Setup EXE](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.1.0/NTK-API-Tester-Windows-x64-Setup.exe) |
+| Linux x86-64 | [Download portable TAR.GZ](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.1.0/NTK-API-Tester-Linux-x86_64-Portable.tar.gz) | [Download Linux DEB](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.1.0/ntk-api-tester_0.1.0.preview1_amd64.deb) |
+| Android 8.0+ | — | [Download signed APK](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.1.0/NTK-API-Tester-Android-v0.1.0.apk) |
+
+- Windows: 64-bit only; both downloads are unsigned. Keep the extracted portable folder together and do not bypass OS security warnings.
+- Linux: tested on Ubuntu 26.04 x86-64; requires glibc 2.43 or later, a graphical desktop, Zenity and an unlocked Secret Service keyring. Not a universal Linux binary; Ubuntu 24.04 is not supported by this build.
+- Android: Android 8.0 or later; signed installable APK, emulator tested; physical-phone acceptance pending.
+- Live read-only connection checks support Groq, Google Gemini and OpenRouter and require internet. Workspace and backup/restore are on-device. No automatic cloud sync, generation or full older web feature parity.
+
+[Public download page and sample-only web demo](https://appdevmanwill.github.io/NTK-API-Tester/#downloads) · [Release notes](https://github.com/appdevmanwill/NTK-API-Tester/releases/tag/native-v0.1.0) · [SHA-256 checksums](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.1.0/SHA256SUMS.txt) · [Build from source](native/README.md)
+
+**Do not enter real API keys in the public sample web demo.** The older web/server source edition and its Windows quick-start below are separate; only that edition requires Node.js.
+
+
 ## Standalone native apps
 
 The native preview runs without the website, Firebase, or an NTK account. Use the [download page](https://appdevmanwill.github.io/NTK-API-Tester/#downloads) for Android, Linux, and Windows or follow [the native build instructions](native/README.md) to build it yourself. The hosted web demo remains sample-only: do not enter real keys there. The older web/server edition is separate.
