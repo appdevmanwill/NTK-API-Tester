@@ -2,21 +2,24 @@
 
 ## Download and use — no development setup
 
-**The ready-made standalone apps do not require Node.js, Python, Rust, Android Studio, Firebase or an NTK account.** Choose your platform below. These are the public v0.2.0 standalone test releases.
+**The ready-made standalone apps do not require Node.js, Python, Rust, Android Studio, Firebase or an NTK account.** Choose your platform below. These are the public v0.3.0 standalone usage-monitor previews.
 
 | Platform | Portable / no installation | Installer |
 | --- | --- | --- |
-| Windows x64 | [Download portable ZIP](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.2.0/NTK-API-Tester-Windows-x64-Portable.zip) — extract the whole ZIP and open the app | [Download Windows Setup EXE](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.2.0/NTK-API-Tester-Windows-x64-Setup.exe) |
-| Linux x86-64 | [Download portable TAR.GZ](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.2.0/NTK-API-Tester-Linux-x86_64-Portable.tar.gz) | [Download Linux DEB](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.2.0/ntk-api-tester_0.2.0.preview1_amd64.deb) |
-| Android 8.0+ | — | [Download signed APK](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.2.0/NTK-API-Tester-Android-v0.2.0.apk) |
+| Windows x64 | [Download portable ZIP](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.3.0/NTK-API-Tester-Windows-x64-Portable.zip) — extract the whole ZIP and open the app | [Download Windows Setup EXE](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.3.0/NTK-API-Tester-Windows-x64-Setup.exe) |
+| Linux x86-64 | [Download portable TAR.GZ](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.3.0/NTK-API-Tester-Linux-x86_64-Portable.tar.gz) | [Download Linux DEB](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.3.0/ntk-api-tester_0.3.0.preview1_amd64.deb) |
+| Android 8.0+ | — | [Download signed APK](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.3.0/NTK-API-Tester-Android-v0.3.0.apk) |
 
 - Windows: 64-bit only; both downloads are unsigned. Keep the extracted portable folder together and do not bypass OS security warnings.
 - Linux: tested on Ubuntu 26.04 x86-64; requires glibc 2.43 or later, a graphical desktop, Zenity and an unlocked Secret Service keyring. Not a universal Linux binary; Ubuntu 24.04 is not supported by this build.
 - Android: Android 8.0 or later; signed installable APK, emulator tested; physical-phone acceptance pending.
 - Live read-only connection checks support Groq, Google Gemini, OpenRouter, Airforce, Cohere, NaraRouter and SambaNova and require internet. OpenRouter verifies key metadata; Airforce model listings may be publicly accessible and do not by themselves prove authentication. Workspace and backup/restore are on-device. No automatic cloud sync, generation or full older web feature parity.
 
-[Public download page and sample-only web demo](https://appdevmanwill.github.io/NTK-API-Tester/#downloads) · [Release notes](https://github.com/appdevmanwill/NTK-API-Tester/releases/tag/native-v0.2.0) · [SHA-256 checksums](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.2.0/SHA256SUMS.txt) · [Build from source](native/README.md)
+[Public download page and sample-only web demo](https://appdevmanwill.github.io/NTK-API-Tester/#downloads) · [Release notes](https://github.com/appdevmanwill/NTK-API-Tester/releases/tag/native-v0.3.0) · [SHA-256 checksums](https://github.com/appdevmanwill/NTK-API-Tester/releases/download/native-v0.3.0/SHA256SUMS.txt) · [Build from source](native/README.md)
 
+## Key health and usage monitoring
+
+Open **API Keys**, save your own key, then choose **Check health & quota** or use the Usage view to refresh saved keys. View observed usage, remaining allowance, reset times, last check timestamps and comparison of available metrics. No inference is performed by monitoring; the app will not consume generation tokens. OpenRouter exposes key spend and free-model counters; Groq and SambaNova can report request/token limits when headers are present. For providers that do not return quota information to an ordinary API key, the app explicitly reports unavailable and links to the official account dashboard. Shared account/project budgets are not individual-key consumption. History records observed snapshots, not a complete log of external app requests. The new version can restore older backups; keep a backup before upgrade and do not downgrade a new-format backup. See [the provider capability and monitoring guide](native/docs/USAGE-MONITOR.md).
 **Do not enter real API keys in the public sample web demo.** The older web/server source edition and its Windows quick-start below are separate; only that edition requires Node.js.
 
 
@@ -26,7 +29,9 @@ The native preview runs without the website, Firebase, or an NTK account. Use th
 
 
 
-Test, compare and manage AI API credentials locally. The 28-provider registry includes implemented adapters, compatible integrations and clearly labeled setup/catalog entries. Future credentials can be added without changing source code when their provider protocol is already implemented.
+## Older web/server source edition (separate)
+
+Test, compare and manage AI API credentials locally. This older web/server edition has a 28-provider registry includes implemented adapters, compatible integrations and clearly labeled setup/catalog entries. Future credentials can be added without changing source code when their provider protocol is already implemented.
 
 ## Quick start on Windows
 
